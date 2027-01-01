@@ -74,8 +74,14 @@ def list_windows():
 
 
 def is_protected(w):
-    t = (w.get("title") or "").lower()
-    return any(p in t for p in PROTECTED_TITLES)
+    t = (w.get("title") or "").strip().lower()
+    cls = (w.get("wm_class") or "").strip().lower()
+    if "benchdeck" in cls:
+        return True
+    return any(
+        (t == p if p == "bench deck" else p in t)
+        for p in PROTECTED_TITLES
+    )
 
 
 def place_window(wid, zone):
