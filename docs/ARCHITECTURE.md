@@ -3,7 +3,7 @@
 Bench Deck separates **what actions exist** from **which surface triggers them**. That allows the same workbench workflow (`config/macropad.json` + `agy` PTY control + window placement) to be operated interchangeably from:
 
 1. **Local Linux Touchscreen** (`bin/bench-deck`, GTK4 + Libadwaita) — *Implemented*
-2. **Tablet / iPad / Phone PWA Remote Control** (`bench-web`) — *Planned*
+2. **Tablet / iPad / Phone PWA Remote Control** (`bin/bench-web` + `web/`) — *Implemented*
 3. **Physical Hardware Macropad** (`bench-hid` / USB HID / QMK / Serial MCU) — *Planned*
 
 ---
@@ -45,21 +45,22 @@ Every button in `buttons`, `session_bar`, `quick_bar`, and `menu` carries a stab
 
 ---
 
-## 3. Planned Provision: Tablet / iPad / Phone PWA (`bench-web`)
+## 3. Tablet / iPad / Phone PWA Remote Control (`bench-web`) — Implemented
 
-Goal: Let an iPad, Android tablet, or phone act as a full-screen wireless Bench Deck alongside `agy --remote-control`.
+Lets an iPad, Android tablet, or phone act as a full-screen wireless Bench Deck alongside `agy --remote-control`, with zero external Python or JS dependencies.
 
-### Planned Components
-- **Local API + Static Server (`bin/bench-web`):**
-  - `GET /` + `/manifest.webmanifest` + `/sw.js` — Installable PWA ("Add to Home Screen") with dark high-contrast touch buttons, responsive grid for portrait/landscape tablets & phones, and zero zoom/scroll bounce.
-  - `GET /api/manifest` — Returns `public_manifest()` from `lib/bench_actions.py`.
-  - `POST /api/actions/{id}` — Calls `execute_action()` for a known `id` only; returns `{ "ok": true, "output": "..." }`.
-  - `POST /api/text` — Optional text/dictation bar forwarding prompts to `bench-send text`.
-  - `WS /api/events` — Streams status updates (`✓` / `✗`), `macropad.json` live-reload notices, and session liveness (`bench-agy` socket reachable).
+### Implemented Components
+- **Local API + Static Server (`bin/bench-web`, `lib/bench_web.py`, `web/`):**
+  - `GET /` + `/manifest.webmanifest` + `/sw.js` — Installable PWA ("Add to Home Screen") with dark high-contrast touch buttons, responsive grid for portrait/landscape tablets & phones, safe-area insets, and zero zoom/scroll bounce.
+  - `POST /api/session` / `DELETE /api/session` — Exchanges the pairing Bearer token for an `HttpOnly; SameSite=Strict` session cookie (with `Secure` behind HTTPS proxies).
+  - `GET /api/manifest` — Returns `public_manifest()` from `lib/bench_actions.py` (never exposes raw shell commands) plus `agy` socket liveness.
+  - `POST /api/actions/{id}` — Calls `execute_action()` for a known allowlisted `id` only (enforcing `X-Bench-Client: pwa` CSRF header on cookie sessions).
+  - `POST /api/text` — Sends typed or keyboard-dictated prompts directly to `bench-send text`.
+  - `GET /api/events` (SSE) — Streams live status updates (`✓` / `✗`), `macropad.json` live-reload notices, and `agy` socket connection status.
 - **Network & Auth Model (No Secrets in Git):**
-  - Defaults to `127.0.0.1` or an explicitly configured Tailscale / LAN address.
-  - Authenticates requests with a per-host bearer token generated on first run and stored strictly outside the repository at `~/.config/bench-deck/secrets.json` (`chmod 600`).
-  - Pairs tablets/phones via a one-time QR code printed in the terminal (e.g., `https://<host>.ts.net/?pair=...`), storing the token in the PWA's local storage.
+  - Generates a 256-bit random token on first run stored strictly outside the repository at `~/.config/bench-deck/secrets.json` (`chmod 0600`).
+  - Supports `--show-token`, `--rotate-token` (revokes all paired devices immediately), `--local-only`, `--host`, and `--port`.
+  - Pairing links (`/?pair=<token>`) immediately scrub the query string via `history.replaceState` after authenticating.
   - HTTPS via Tailscale Serve (`tailscale serve`) or a local reverse proxy is recommended so iPadOS Safari supports standalone PWA installation cleanly.
 
 ---

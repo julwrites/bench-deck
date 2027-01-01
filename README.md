@@ -4,7 +4,7 @@ Touch-friendly GTK4 + Libadwaita software macropad, action runner, and GNOME Way
 
 Designed around a single declarative action catalog (`config/macropad.json`) so the same controls can be triggered from:
 - **Local Linux Touchscreen** (`bench-deck`, GTK4/Libadwaita) — *available now*
-- **Tablet / iPad / Phone PWA Remote Control** — *planned*
+- **Tablet / iPad / Phone PWA Remote Control** (`bench-web`, zero-dependency HTTP + SSE) — *available now*
 - **Physical Hardware Macropad** (USB HID / QMK / serial MCU) — *planned*
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full multi-client architecture and roadmap.
@@ -18,7 +18,10 @@ Display coordinates default to a Surface Go 3 + portrait 2K Dell monitor and can
 
 ## Contents
 - `lib/bench_actions.py` — Shared config loader, portable path/env expander, safe manifest generator, and action dispatcher.
-- `bin/bench-run` — Shared CLI action runner (`list [--json]`, `exec <action_id>`, `config-path`) for scripts, future PWA backend, and hardware macropads.
+- `lib/bench_web.py` — Zero-dependency HTTP + SSE remote server and token/session-cookie auth backend.
+- `bin/bench-web` — Launches the installable PWA remote control server (`--port`, `--host`, `--local-only`, `--show-token`, `--rotate-token`).
+- `web/` — Installable touch-first PWA (`index.html`, `style.css`, `app.js`, `manifest.webmanifest`, `sw.js`, SVG icons).
+- `bin/bench-run` — Shared CLI action runner (`list [--json]`, `exec <action_id>`, `config-path`) for scripts, PWA backend, and hardware macropads.
 - `bin/bench-deck` — GTK4/Libadwaita touch macropad UI (auto-reloads `macropad.json` on save).
 - `bin/bench-agy` — Transparent PTY wrapper around `agy --remote-control` exposing `$XDG_RUNTIME_DIR/bench-agy.sock`.
 - `bin/bench-send` — Injects keys (`f5`, `enter`, `esc`, `up`, `down`, `tab`, `shift+tab`, `clear-draft`, `rewind`, etc.) or text into `bench-agy`.
@@ -33,6 +36,17 @@ Display coordinates default to a Surface Go 3 + portrait 2K Dell monitor and can
 ```bash
 ./install.sh
 bench-deck
+```
+
+Start the wireless **PWA Remote Control** for an iPad, Android tablet, or phone:
+```bash
+bench-web
+# Open the printed LAN/Tailscale pairing URL on your tablet/phone,
+# then tap "Add to Home Screen" for full-screen standalone mode.
+
+# Inspect or rotate the pairing token stored in ~/.config/bench-deck/secrets.json:
+bench-web --show-token
+bench-web --rotate-token
 ```
 
 Trigger or inspect actions from any script or future bridge:

@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Run the Bench Deck PWA remote control server for tablets, iPads, and phones."""
+from __future__ import annotations
+
+import argparse
+import os
+import signal
+import sys
+from pathlib import Path
+
+LIB_DIR = Path(__file__).resolve().parent.parent / "lib"
+if str(LIB_DIR) not in sys.path:
+    sys.path.insert(0, str(LIB_DIR))
+
+from bench_actions import get_config_path  # noqa: E402
+from bench_web import (  # noqa: E402
+    BenchWebServer,
+    detect_lan_ip,
+    get_secrets_path,
+    load_or_create_token,
+    print_qr_if_available,
+)
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Bench Deck PWA remote control server (zero-dependency HTTP + SSE)."
+    )
+    parser.add_argument(
+        "--host",
+        default=os.environ.get("BENCH_WEB_HOST", "0.0.0.0"),
+        help="Interface to bind (default: 0.0.0.0; use 127.0.0.1 for local/reverse-proxy only)",
+    )
+    parser.add_argument(
+        "--local-only",
+        action="store_true",
+        help="Bind to 127.0.0.1 only (shortcut for --host 127.0.0.1)",
+    )
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=int(os.environ.get("BENCH_WEB_PORT", "8765")),
+        help="TCP port to listen on (default: 8765)",
+    )
+    parser.add_argument(
+        "--show-token",
+        action="store_true",
+        help="Print the current pairing token and URLs, then exit",
+    )
+    parser.add_argument(
+        "--rotate-token",
+        action="store_true",
+        help="Generate a new pairing token (invalidating paired devices), print it, and exit",
+    )
+    return parser.parse_args()
+
+
+def print_connection_info(host: str, port: int, token: str) -> None:
+    lan_ip = detect_lan_ip()
+    local_url = f"http://127.0.0.1:{port}/?pair={token}"
+    print("Bench Deck Remote Control (PWA)")
+    print(f"  Config:  {get_config_path()}")
+    print(f"  Secrets: {get_secrets_path()} (0600, outside git)")
+    print(f"  Local:   {local_url}")
+    if host != "127.0.0.1" and lan_ip:
+        lan_url = f"http://{lan_ip}:{port}/?pair={token}"
+        print(f"  Tablet/Phone (LAN): {lan_url}")
+        print_qr_if_available(lan_url)
+    elif host not in ("0.0.0.0", "127.0.0.1"):
+        bound_url = f"http://{host}:{port}/?pair={token}"
+        print(f"  Bound URL: {bound_url}")
+        print_qr_if_available(bound_url)
+    print(f"  Pairing token: {token}")
+
+
+def main() -> None:
+    args = parse_args()
+    host = "127.0.0.1" if args.local_only else args.host
+
+    if args.rotate_token:
+        token = load_or_create_token(rotate=True)
+        print("Rotated pairing token (previously paired devices will need to re-pair).")
+        print_connection_info(host, args.port, token)
+        return
+
+    token = load_or_create_token(rotate=False)
+    if args.show_token:
+        print_connection_info(host, args.port, token)
+        return
+
+    server = BenchWebServer((host, args.port), token=token)
+
+    def handle_signal(_signum: int, _frame: object) -> None:
+        server.shutdown()
+
+    signal.signal(signal.SIGINT, handle_signal)
+    signal.signal(signal.SIGTERM, handle_signal)
+
+    print_connection_info(host, args.port, token)
+    print("\nPress Ctrl+C to stop.")
+    try:
+        server.serve_forever()
+    finally:
+        server.server_close()
+
+
+if __name__ == "__main__":
+    main()

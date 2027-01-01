@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14161a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Bench Deck">
+  <title>Bench Deck Remote</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon.svg">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="status-cluster">
+        <span id="conn-dot" class="conn-dot offline" aria-hidden="true"></span>
+        <span id="status-text" class="status-text" role="status" aria-live="polite">Connecting…</span>
+      </div>
+      <h1 class="brand-title">Bench Deck <span class="brand-sub">Remote</span></h1>
+      <button id="menu-btn" type="button" class="top-btn" aria-haspopup="dialog" aria-controls="menu-dialog">☰ Menu</button>
+    </header>
+
+    <main class="deck-body">
+      <section id="pad-grid" class="pad-grid" aria-label="Primary actions"></section>
+      <section id="session-bar" class="bar-row session-bar" aria-label="Session controls" hidden></section>
+      <section id="quick-bar" class="bar-row quick-bar" aria-label="Quick actions"></section>
+    </main>
+
+    <footer class="prompt-footer">
+      <form id="text-form" class="text-form" autocomplete="off">
+        <label class="sr-only" for="text-input">Send prompt or command to agy</label>
+        <input
+          id="text-input"
+          class="text-input"
+          type="text"
+          inputmode="text"
+          enterkeyhint="send"
+          placeholder="Type or dictate prompt to agy…"
+          maxlength="2000"
+        >
+        <button id="text-send-btn" type="submit" class="send-btn">Send</button>
+      </form>
+    </footer>
+  </div>
+
+  <dialog id="menu-dialog" class="sheet-dialog" aria-labelledby="menu-title">
+    <div class="dialog-header">
+      <h2 id="menu-title">Bench Deck Menu</h2>
+      <button type="button" class="icon-close" data-close-dialog aria-label="Close menu">✕</button>
+    </div>
+    <div id="menu-list" class="menu-list"></div>
+    <hr class="menu-sep">
+    <div class="menu-list">
+      <button id="reload-btn" type="button" class="menu-item-btn">↻ Reload Config</button>
+      <button id="unpair-btn" type="button" class="menu-item-btn danger">🔒 Unpair This Device</button>
+    </div>
+  </dialog>
+
+  <dialog id="pair-dialog" class="sheet-dialog" aria-labelledby="pair-title">
+    <div class="dialog-header">
+      <h2 id="pair-title">Pair Bench Deck Remote</h2>
+    </div>
+    <p class="dialog-copy">
+      Open the pairing link printed by <code>bench-web</code>, or paste the pairing token below.
+    </p>
+    <form id="pair-form" class="pair-form">
+      <label class="sr-only" for="pair-token-input">Pairing token</label>
+      <input
+        id="pair-token-input"
+        class="text-input"
+        type="password"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="Paste pairing token…"
+        required
+      >
+      <p id="pair-error" class="pair-error" role="alert" hidden></p>
+      <button id="pair-submit-btn" type="submit" class="send-btn pair-submit">Connect</button>
+    </form>
+  </dialog>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
