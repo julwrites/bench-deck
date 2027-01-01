@@ -1,4 +1,4 @@
-const CACHE_NAME = "bench-deck-shell-v4";
+const CACHE_NAME = "bench-deck-shell-v5";
 const SHELL_ASSETS = [
   "/",
   "/style.css",
@@ -6,6 +6,8 @@ const SHELL_ASSETS = [
   "/manifest.webmanifest",
   "/icon.svg",
   "/icon-maskable.svg",
+  "/alu-grain.svg",
+  "/pbt-grain.svg",
 ];
 
 self.addEventListener("install", (event) => {

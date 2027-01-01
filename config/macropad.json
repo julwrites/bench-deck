@@ -80,7 +80,7 @@
   "menu": [
     {
       "id": "pair-phone",
-      "label": "📱 Pair Phone / Tablet (QR)",
+      "label": "📱 Pair / Close QR",
       "cmd": ["bench-pair"]
     },
     {

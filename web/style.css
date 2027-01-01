@@ -1,40 +1,47 @@
 :root {
-  color-scheme: dark;
+  color-scheme: light dark;
   --mono: ui-monospace, "JetBrains Mono", "Fira Code", SFMono-Regular, Menlo, Consolas, monospace;
-  --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
-  /* Polished / brushed machined aluminum chassis */
-  --alu-light: #d7dee5;
-  --alu-mid: #b6c0ca;
-  --alu-dark: #8c98a6;
-  --alu-ink: #1b222a;
-  --alu-engraved: #334150;
-  --well-bg: #151a20;
-  --rail-bg: #1b2128;
-  --oled-bg: #0a0e11;
-  --oled-green: #5eead4;
-  --copper: #e59838;
+  /* 6061-T6 brushed & bead-blasted aluminum chassis */
+  --alu-top: #cfd4d9;
+  --alu-mid: #bec4cb;
+  --alu-bot: #adb4bc;
+  --alu-seam-dark: rgba(24, 30, 36, 0.22);
+  --alu-seam-light: rgba(255, 255, 255, 0.62);
+  --engraved: #2d343b;
+  --engraved-muted: #55606b;
 
-  /* Chunky hardware switch caps */
-  --voice-top: linear-gradient(180deg, #2b82d9 0%, #175aa3 58%, #11457e 100%);
-  --voice-skirt: #09274a;
-  --voice-led: #7dd3fc;
+  /* Recessed OLED glass */
+  --oled-bg: #0c1013;
+  --oled-fg: #cbe9df;
+  --accent-ochre: #c67c2c;
 
-  --approve-top: linear-gradient(180deg, #26a05a 0%, #177540 58%, #10592f 100%);
-  --approve-skirt: #08331a;
-  --approve-led: #86efac;
+  /* Sculpted matte PBT industrial keycap palettes (skirt + concave dish face) */
+  --canvas-skirt: #1c2025;
+  --canvas-side: #252a30;
+  --canvas-face: #30353c;
+  --canvas-led: #d8a14c;
 
-  --stop-top: linear-gradient(180deg, #dc3545 0%, #a81c28 58%, #7f121c 100%);
-  --stop-skirt: #46080e;
-  --stop-led: #fda4af;
+  --clear-skirt: #5d3912;
+  --clear-side: #84521c;
+  --clear-face: #a46726;
+  --clear-led: #f6d38b;
 
-  --clear-top: linear-gradient(180deg, #e89217 0%, #bd6b08 58%, #914e04 100%);
-  --clear-skirt: #4f2802;
-  --clear-led: #fef08a;
+  --voice-skirt: #122b44;
+  --voice-side: #1b4066;
+  --voice-face: #23517e;
+  --voice-led: #7cc4fa;
 
-  --canvas-top: linear-gradient(180deg, #3c4652 0%, #2a323b 58%, #1f262d 100%);
-  --canvas-skirt: #0f1318;
-  --canvas-led: #fbbf24;
+  --approve-skirt: #113020;
+  --approve-side: #1a4931;
+  --approve-face: #215c3d;
+  --approve-led: #76dfa2;
+
+  --stop-skirt: #4e1517;
+  --stop-side: #752124;
+  --stop-face: #962c30;
+  --stop-led: #f8989c;
 }
 
 * {
@@ -46,28 +53,13 @@ body {
   margin: 0;
   padding: 0;
   height: 100%;
-  /* Brushed & polished CNC aluminum faceplate */
   background-color: var(--alu-mid);
   background-image:
-    /* Fine horizontal brushed-metal grain */
-    repeating-linear-gradient(
-      0deg,
-      rgba(255, 255, 255, 0.08) 0px,
-      rgba(255, 255, 255, 0.08) 1px,
-      rgba(15, 23, 42, 0.045) 1px,
-      rgba(15, 23, 42, 0.045) 2px
-    ),
-    /* Broad polished aluminum specular reflections */
-    linear-gradient(
-      128deg,
-      rgba(255, 255, 255, 0.55) 0%,
-      rgba(255, 255, 255, 0.12) 22%,
-      rgba(71, 85, 105, 0.18) 46%,
-      rgba(255, 255, 255, 0.42) 68%,
-      rgba(51, 65, 85, 0.22) 100%
-    ),
-    linear-gradient(180deg, var(--alu-light) 0%, var(--alu-mid) 52%, var(--alu-dark) 100%);
-  color: var(--alu-ink);
+    url("/alu-grain.svg"),
+    radial-gradient(120% 80% at 22% 0%, rgba(255, 255, 255, 0.42) 0%, transparent 56%),
+    linear-gradient(180deg, var(--alu-top) 0%, var(--alu-mid) 52%, var(--alu-bot) 100%);
+  background-size: 320px 320px, 100% 100%, 100% 100%;
+  color: var(--engraved);
   font-family: var(--sans);
   overscroll-behavior: none;
   -webkit-text-size-adjust: 100%;
@@ -95,95 +87,93 @@ body {
   padding-right: env(safe-area-inset-right);
 }
 
-/* Machined gunmetal instrument header rail */
+/* Continuous machined aluminum top fascia with etched seam */
 .topbar {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  background: linear-gradient(180deg, #27303a 0%, #192027 100%);
-  border-bottom: 3px solid #0e1318;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 2px 0 rgba(255, 255, 255, 0.45);
+  gap: 12px;
+  padding: 12px 18px 11px;
+  border-bottom: 1px solid var(--alu-seam-dark);
+  box-shadow: 0 1px 0 var(--alu-seam-light);
   min-height: 60px;
 }
 
-/* Recessed OLED readout window */
+/* Flush dark-glass OLED status display recessed into aluminum */
 .status-cluster {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 9px;
   min-width: 0;
-  background: var(--oled-bg);
-  border: 2px solid #0c1014;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.06) 0%, transparent 45%),
+    var(--oled-bg);
+  border: 1px solid rgba(15, 20, 26, 0.85);
   box-shadow:
-    inset 0 3px 8px rgba(0, 0, 0, 0.85),
-    0 1px 0 rgba(255, 255, 255, 0.16);
-  border-radius: 7px;
+    inset 0 2px 6px rgba(0, 0, 0, 0.9),
+    0 1px 0 rgba(255, 255, 255, 0.65);
+  border-radius: 6px;
   padding: 6px 10px;
   max-width: 100%;
 }
 
 .conn-dot {
-  width: 11px;
-  height: 11px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   flex: none;
   background: #475569;
-  border: 2px solid #2b3440;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.6);
 }
 
 .conn-dot.online {
-  background: radial-gradient(circle at 35% 35%, #d9f99d 0%, #22c55e 55%, #15803d 100%);
-  box-shadow: 0 0 9px rgba(74, 222, 128, 0.9);
+  background: #5eead4;
+  box-shadow: 0 0 6px rgba(94, 234, 212, 0.75);
 }
 
 .conn-dot.warn {
-  background: radial-gradient(circle at 35% 35%, #fef08a 0%, #f59e0b 60%, #b45309 100%);
-  box-shadow: 0 0 9px rgba(251, 191, 36, 0.85);
+  background: #f5b952;
+  box-shadow: 0 0 6px rgba(245, 185, 82, 0.7);
 }
 
 .conn-dot.offline {
-  background: radial-gradient(circle at 35% 35%, #fecdd3 0%, #ef4444 60%, #991b1b 100%);
-  box-shadow: 0 0 9px rgba(248, 113, 113, 0.85);
+  background: #e86b72;
+  box-shadow: 0 0 6px rgba(232, 107, 114, 0.7);
 }
 
 .status-text {
   font-family: var(--mono);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 11.5px;
+  font-weight: 600;
   letter-spacing: 0.03em;
-  color: var(--oled-green);
+  color: var(--oled-fg);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+/* Laser-etched aluminum panel silkscreen title */
 .brand-title {
   margin: 0;
   font-family: var(--mono);
-  font-size: 14px;
-  font-weight: 900;
-  letter-spacing: 0.14em;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   text-align: center;
-  color: #e6edf3;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+  color: var(--engraved);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.62);
 }
 
 .brand-sub {
-  font-weight: 800;
-  color: #161b20;
-  background: linear-gradient(180deg, #f3b355 0%, #d4831f 100%);
+  font-weight: 700;
+  color: var(--engraved-muted);
   font-size: 10.5px;
-  letter-spacing: 0.14em;
-  margin-left: 5px;
-  padding: 2px 6px;
-  border-radius: 4px;
-  vertical-align: 1px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  letter-spacing: 0.16em;
+  margin-left: 4px;
+  padding-left: 8px;
+  border-left: 1px solid rgba(45, 52, 59, 0.28);
 }
 
 .top-actions {
@@ -193,33 +183,40 @@ body {
   gap: 8px;
 }
 
+/* Low-profile machined aluminum micro-buttons */
 .top-btn {
-  border: 2px solid #0e1318;
-  background: linear-gradient(180deg, #d7dfe7 0%, #a5b1bd 100%);
-  color: #12171d;
-  border-radius: 8px;
-  padding: 7px 12px;
+  border: 1px solid rgba(30, 36, 44, 0.34);
+  background:
+    url("/alu-grain.svg"),
+    linear-gradient(180deg, #dde2e7 0%, #c4cbd2 58%, #b3bbc3 100%);
+  background-size: 240px 240px, 100% 100%;
+  color: #20262c;
+  border-radius: 6px;
+  padding: 7px 13px;
   font-family: var(--mono);
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  min-height: 40px;
+  min-height: 36px;
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.75),
-    0 3px 0 #0c1014;
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 2px 0 rgba(36, 43, 52, 0.36),
+    0 3px 6px rgba(15, 20, 26, 0.16);
   transition: transform 60ms ease, box-shadow 60ms ease;
 }
 
 .top-btn:active {
-  transform: translateY(3px);
-  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.25), 0 0 0 #0c1014;
+  transform: translateY(1.5px);
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.22),
+    0 0.5px 0 rgba(36, 43, 52, 0.36);
 }
 
-/* Main CNC faceplate deck */
+/* Main aluminum faceplate deck with subtle counterbored fasteners */
 .deck-body {
   position: relative;
   flex: 1 1 auto;
@@ -227,266 +224,238 @@ body {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 16px 16px 14px;
+  padding: 18px 18px 14px;
 }
 
-/* Subtle corner hex-screw accents on the aluminum plate */
 .deck-body::before,
 .deck-body::after {
   content: "";
   position: absolute;
   top: 7px;
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #eef3f7 0%, #7d8996 60%, #3b444f 100%);
+  background:
+    radial-gradient(circle at 50% 50%, #3a4149 0 2.2px, transparent 2.5px),
+    radial-gradient(circle at 35% 30%, #eef2f5 0%, #99a2ac 60%, #5c656f 100%);
   box-shadow:
-    inset 0 1px 2px rgba(0, 0, 0, 0.55),
+    inset 0 1px 1px rgba(0, 0, 0, 0.38),
     0 1px 0 rgba(255, 255, 255, 0.65);
   pointer-events: none;
 }
 .deck-body::before {
-  left: 7px;
+  left: 9px;
 }
 .deck-body::after {
-  right: 7px;
+  right: 9px;
 }
 
-/* Switch bank milled bezel */
+/* CNC-milled recessed key-matrix pocket */
 .pad-grid {
   flex: 1 1 auto;
   min-height: 0;
   display: grid;
   grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
-  grid-auto-rows: minmax(90px, 1fr);
-  gap: 16px;
-  padding: 14px;
-  border-radius: 16px;
-  background: linear-gradient(180deg, #1b2128 0%, #12171c 100%);
-  border: 2px solid #0d1115;
+  grid-auto-rows: minmax(96px, 1fr);
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #14181c;
+  border: 1px solid rgba(12, 16, 20, 0.85);
   box-shadow:
-    inset 0 4px 12px rgba(0, 0, 0, 0.78),
-    0 2px 0 rgba(255, 255, 255, 0.65);
-  counter-reset: pad-key;
+    inset 0 4px 12px rgba(0, 0, 0, 0.82),
+    inset 0 1px 0 rgba(0, 0, 0, 0.9),
+    0 1px 0 rgba(255, 255, 255, 0.72);
 }
 
-/* Extra-chunky 3D hardware pushbutton / rocker switch */
+/* Outer tapered mechanical keycap body (skirt + bevel wall) */
 .pad-btn {
+  --cap-skirt: var(--canvas-skirt);
+  --cap-side: var(--canvas-side);
+  --cap-face: var(--canvas-face);
+  --cap-led: var(--canvas-led);
+
   position: relative;
-  counter-increment: pad-key;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  padding: 26px 12px 22px;
-  border-radius: 12px;
-  border: 3px solid #0d1115;
-  background: var(--canvas-top);
-  color: #f8fafc;
-  text-align: center;
+  padding: 5px 7px 11px;
+  border-radius: 11px;
+  border: 1px solid rgba(0, 0, 0, 0.72);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--cap-side) 115%, white 10%) 0%,
+    var(--cap-side) 58%,
+    var(--cap-skirt) 100%
+  );
+  color: #f1f5f9;
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  margin-bottom: 8px;
   box-shadow:
-    /* Top specular molded lip */
-    inset 0 2px 1px rgba(255, 255, 255, 0.32),
-    /* Inner sculpted concave bezel */
-    inset 0 -4px 8px rgba(0, 0, 0, 0.38),
-    /* 8px thick physical switch skirt */
-    0 8px 0 var(--canvas-skirt),
-    /* Cutout well ring + cast shadow */
-    0 8px 0 3px #090c10,
-    0 14px 18px rgba(0, 0, 0, 0.55);
-  transition: transform 55ms ease, box-shadow 55ms ease, filter 70ms ease;
-  overflow: hidden;
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.45),
+    0 4px 0 rgba(6, 8, 10, 0.95),
+    0 8px 14px rgba(0, 0, 0, 0.52);
+  transition: transform 55ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 55ms ease;
 }
 
-/* Engraved hardware switch ID (SW-01..SW-06) */
-.pad-btn::before {
-  content: "SW-0" counter(pad-key);
-  position: absolute;
-  top: 8px;
-  left: 10px;
-  font-family: var(--mono);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: rgba(255, 255, 255, 0.62);
-  background: rgba(0, 0, 0, 0.32);
-  padding: 2px 6px;
-  border-radius: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-/* Recessed glowing jewel LED indicator in metallic collar */
-.pad-btn::after {
-  content: "";
-  position: absolute;
-  top: 9px;
-  right: 11px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ffffff 0%, var(--canvas-led) 55%, rgba(0, 0, 0, 0.4) 100%);
-  border: 2px solid rgba(0, 0, 0, 0.65);
-  box-shadow:
-    0 0 10px var(--canvas-led),
-    0 1px 0 rgba(255, 255, 255, 0.25);
-}
-
-/* Deep mechanical press travel (6px down into switch well) */
+/* Tactile mechanical switch actuation (3.5px travel into pocket) */
 .pad-btn:active,
 .pad-btn.is-busy {
-  transform: translateY(6px);
+  transform: translateY(3.5px);
   box-shadow:
-    inset 0 3px 6px rgba(0, 0, 0, 0.48),
-    0 2px 0 var(--canvas-skirt),
-    0 2px 0 3px #090c10,
-    0 4px 6px rgba(0, 0, 0, 0.45);
-  filter: brightness(1.08);
+    inset 0 2px 5px rgba(0, 0, 0, 0.52),
+    0 0.5px 0 rgba(6, 8, 10, 0.95),
+    0 2px 4px rgba(0, 0, 0, 0.45);
 }
 
+/* Inner sculpted concave matte PBT keycap surface */
+.cap-face {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 22px 10px 14px;
+  border-radius: 7px;
+  background-color: var(--cap-face);
+  background-image:
+    url("/pbt-grain.svg"),
+    /* Subtle spherical concave dish shading */
+    radial-gradient(
+      90% 85% at 50% 42%,
+      rgba(0, 0, 0, 0.14) 0%,
+      rgba(0, 0, 0, 0.02) 55%,
+      rgba(255, 255, 255, 0.1) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(0, 0, 0, 0.08) 100%
+    );
+  background-size: 160px 160px, 100% 100%, 100% 100%;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.28),
+    0 1px 2px rgba(0, 0, 0, 0.35);
+  text-align: center;
+}
+
+.pad-btn:active .cap-face,
+.pad-btn.is-busy .cap-face {
+  filter: brightness(1.06);
+}
+
+.cap-meta {
+  position: absolute;
+  top: 7px;
+  left: 9px;
+  right: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.cap-index {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.44);
+}
+
+/* Frosted pinpoint SMD LED lightpipe */
+.cap-led {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%, #ffffff 0%, var(--cap-led) 62%, rgba(0, 0, 0, 0.35) 100%);
+  box-shadow:
+    0 0 0 1.5px rgba(0, 0, 0, 0.45),
+    0 0 7px color-mix(in srgb, var(--cap-led) 80%, transparent);
+}
+
+/* Industrial keycap color variants */
 .pad-voice {
-  background: var(--voice-top);
-  box-shadow:
-    inset 0 2px 1px rgba(255, 255, 255, 0.4),
-    inset 0 -4px 8px rgba(0, 0, 0, 0.35),
-    0 8px 0 var(--voice-skirt),
-    0 8px 0 3px #090c10,
-    0 14px 18px rgba(0, 0, 0, 0.55);
-}
-.pad-voice::after {
-  background: radial-gradient(circle at 35% 30%, #ffffff 0%, var(--voice-led) 55%, #0369a1 100%);
-  box-shadow: 0 0 12px var(--voice-led);
-}
-.pad-voice:active,
-.pad-voice.is-busy {
-  box-shadow:
-    inset 0 3px 6px rgba(0, 0, 0, 0.45),
-    0 2px 0 var(--voice-skirt),
-    0 2px 0 3px #090c10;
+  --cap-skirt: var(--voice-skirt);
+  --cap-side: var(--voice-side);
+  --cap-face: var(--voice-face);
+  --cap-led: var(--voice-led);
 }
 
 .pad-approve {
-  background: var(--approve-top);
-  box-shadow:
-    inset 0 2px 1px rgba(255, 255, 255, 0.4),
-    inset 0 -4px 8px rgba(0, 0, 0, 0.35),
-    0 8px 0 var(--approve-skirt),
-    0 8px 0 3px #090c10,
-    0 14px 18px rgba(0, 0, 0, 0.55);
-}
-.pad-approve::after {
-  background: radial-gradient(circle at 35% 30%, #ffffff 0%, var(--approve-led) 55%, #15803d 100%);
-  box-shadow: 0 0 12px var(--approve-led);
-}
-.pad-approve:active,
-.pad-approve.is-busy {
-  box-shadow:
-    inset 0 3px 6px rgba(0, 0, 0, 0.45),
-    0 2px 0 var(--approve-skirt),
-    0 2px 0 3px #090c10;
+  --cap-skirt: var(--approve-skirt);
+  --cap-side: var(--approve-side);
+  --cap-face: var(--approve-face);
+  --cap-led: var(--approve-led);
 }
 
-/* Industrial E-STOP switch with yellow/black caution collar */
 .pad-stop {
-  background: var(--stop-top);
-  border-color: #eab308;
-  box-shadow:
-    inset 0 2px 1px rgba(255, 255, 255, 0.42),
-    inset 0 -4px 8px rgba(0, 0, 0, 0.4),
-    0 8px 0 var(--stop-skirt),
-    0 8px 0 4px #11161b,
-    0 14px 18px rgba(0, 0, 0, 0.6);
-}
-.pad-stop::after {
-  background: radial-gradient(circle at 35% 30%, #ffffff 0%, var(--stop-led) 55%, #991b1b 100%);
-  box-shadow: 0 0 12px #f87171;
-}
-.pad-stop:active,
-.pad-stop.is-busy {
-  box-shadow:
-    inset 0 3px 6px rgba(0, 0, 0, 0.5),
-    0 2px 0 var(--stop-skirt),
-    0 2px 0 4px #11161b;
+  --cap-skirt: var(--stop-skirt);
+  --cap-side: var(--stop-side);
+  --cap-face: var(--stop-face);
+  --cap-led: var(--stop-led);
 }
 
 .pad-clear {
-  background: var(--clear-top);
-  color: #fffbeb;
-  box-shadow:
-    inset 0 2px 1px rgba(255, 255, 255, 0.42),
-    inset 0 -4px 8px rgba(0, 0, 0, 0.35),
-    0 8px 0 var(--clear-skirt),
-    0 8px 0 3px #090c10,
-    0 14px 18px rgba(0, 0, 0, 0.55);
-}
-.pad-clear::after {
-  background: radial-gradient(circle at 35% 30%, #ffffff 0%, var(--clear-led) 55%, #b45309 100%);
-  box-shadow: 0 0 12px #fde047;
-}
-.pad-clear:active,
-.pad-clear.is-busy {
-  box-shadow:
-    inset 0 3px 6px rgba(0, 0, 0, 0.45),
-    0 2px 0 var(--clear-skirt),
-    0 2px 0 3px #090c10;
+  --cap-skirt: var(--clear-skirt);
+  --cap-side: var(--clear-side);
+  --cap-face: var(--clear-face);
+  --cap-led: var(--clear-led);
 }
 
 .pad-canvas {
-  background:
-    /* Subtle machined knurl lines near bottom edge */
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.04) 0 3px,
-      transparent 3px 6px
-    ),
-    var(--canvas-top);
+  --cap-skirt: var(--canvas-skirt);
+  --cap-side: var(--canvas-side);
+  --cap-face: var(--canvas-face);
+  --cap-led: var(--canvas-led);
 }
 
 .pad-title {
-  font-size: clamp(17px, 2.4vw, 23px);
-  font-weight: 900;
-  letter-spacing: 0.02em;
-  line-height: 1.15;
-  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.55);
+  font-size: clamp(16px, 2.2vw, 21px);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.4);
 }
 
 .pad-sub {
   font-family: var(--mono);
-  font-size: clamp(10.5px, 1.3vw, 12px);
-  font-weight: 600;
-  opacity: 0.85;
+  font-size: clamp(10px, 1.2vw, 11.5px);
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.66);
   line-height: 1.25;
 }
 
-/* Milled auxiliary rocker-switch trough */
+/* Milled auxiliary micro-switch bar */
 .bar-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
-  gap: 10px;
+  gap: 8px;
   flex: none;
-  padding: 10px 10px 14px;
-  border-radius: 13px;
-  background: linear-gradient(180deg, #1b2128 0%, #11161b 100%);
-  border: 2px solid #0d1115;
+  padding: 8px;
+  border-radius: 10px;
+  background: #171b20;
+  border: 1px solid rgba(12, 16, 20, 0.85);
   box-shadow:
-    inset 0 3px 9px rgba(0, 0, 0, 0.78),
-    0 2px 0 rgba(255, 255, 255, 0.65);
+    inset 0 3px 8px rgba(0, 0, 0, 0.78),
+    0 1px 0 rgba(255, 255, 255, 0.68);
 }
 
 .quick-btn,
 .session-btn {
-  border-radius: 8px;
-  padding: 11px 8px;
-  min-height: 46px;
+  border-radius: 7px;
+  padding: 10px 8px;
+  min-height: 44px;
   font-family: var(--mono);
-  font-size: 13px;
-  font-weight: 800;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
@@ -496,47 +465,49 @@ body {
 }
 
 .quick-btn {
-  background: linear-gradient(180deg, #d7dfe7 0%, #adb8c4 65%, #94a1af 100%);
-  color: #141a20;
-  border: 2px solid #0b0f13;
+  background-color: #2d3239;
+  background-image:
+    url("/pbt-grain.svg"),
+    linear-gradient(180deg, #383e46 0%, #2a2f36 68%, #21252b 100%);
+  background-size: 140px 140px, 100% 100%;
+  color: #e6ecf2;
+  border: 1px solid rgba(0, 0, 0, 0.7);
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.8),
-    0 5px 0 #4d5866,
-    0 5px 0 2px #090c10;
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 3px 0 #0e1114,
+    0 4px 7px rgba(0, 0, 0, 0.4);
 }
 
 .quick-btn:active {
-  transform: translateY(4px);
+  transform: translateY(2.5px);
   box-shadow:
-    inset 0 2px 4px rgba(0, 0, 0, 0.3),
-    0 1px 0 #4d5866,
-    0 1px 0 2px #090c10;
+    inset 0 1px 3px rgba(0, 0, 0, 0.45),
+    0 0.5px 0 #0e1114;
 }
 
 .session-btn {
-  background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
-  border: 2px solid #0b0f13;
+  background-color: #20456b;
+  background-image:
+    url("/pbt-grain.svg"),
+    linear-gradient(180deg, #285685 0%, #1d3f63 100%);
+  background-size: 140px 140px, 100% 100%;
+  border: 1px solid rgba(0, 0, 0, 0.7);
   color: #eff6ff;
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.35),
-    0 5px 0 #1e3a8a,
-    0 5px 0 2px #090c10;
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 3px 0 #0c1b2c;
 }
 
 .session-btn:active {
-  transform: translateY(4px);
-  box-shadow:
-    inset 0 2px 4px rgba(0, 0, 0, 0.35),
-    0 1px 0 #1e3a8a,
-    0 1px 0 2px #090c10;
+  transform: translateY(2.5px);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45), 0 0.5px 0 #0c1b2c;
 }
 
-/* Dark anodized serial console rail */
+/* Flush aluminum lower bezel with recessed serial console */
 .prompt-footer {
-  padding: 10px 14px 13px;
-  background: linear-gradient(180deg, #252e38 0%, #161c22 100%);
-  border-top: 3px solid #0c1014;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  padding: 10px 18px 14px;
+  border-top: 1px solid var(--alu-seam-dark);
+  box-shadow: inset 0 1px 0 var(--alu-seam-light);
 }
 
 .text-form {
@@ -547,10 +518,10 @@ body {
 
 .prompt-prefix {
   font-family: var(--mono);
-  font-size: 16px;
-  font-weight: 900;
-  color: var(--copper);
-  padding-left: 2px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--engraved);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
   user-select: none;
 }
 
@@ -558,56 +529,56 @@ body {
   flex: 1 1 auto;
   min-width: 0;
   background: var(--oled-bg);
-  color: var(--oled-green);
-  border: 2px solid #0a0d11;
+  color: var(--oled-fg);
+  border: 1px solid rgba(12, 16, 20, 0.88);
   box-shadow:
-    inset 0 3px 8px rgba(0, 0, 0, 0.85),
-    0 1px 0 rgba(255, 255, 255, 0.15);
-  border-radius: 9px;
+    inset 0 2px 7px rgba(0, 0, 0, 0.9),
+    0 1px 0 rgba(255, 255, 255, 0.68);
+  border-radius: 7px;
   padding: 10px 13px;
   font-family: var(--mono);
-  font-size: 15px;
-  min-height: 46px;
+  font-size: 14.5px;
+  min-height: 44px;
 }
 
 .text-input::placeholder {
-  color: #5b7083;
+  color: #5b6d7c;
 }
 
 .text-input:focus-visible {
-  outline: 2px solid var(--copper);
+  outline: 2px solid var(--accent-ochre);
   outline-offset: 1px;
 }
 
 .send-btn {
-  border: 2px solid #0b0f13;
-  background: linear-gradient(180deg, #f59e0b 0%, #c96f07 65%, #a15204 100%);
-  color: #16120a;
-  border-radius: 9px;
+  border: 1px solid rgba(25, 14, 4, 0.78);
+  background-color: #a46726;
+  background-image:
+    url("/pbt-grain.svg"),
+    linear-gradient(180deg, #bd7b32 0%, #9b601f 68%, #7d4c17 100%);
+  background-size: 140px 140px, 100% 100%;
+  color: #fffbf2;
+  border-radius: 7px;
   padding: 10px 18px;
   font-family: var(--mono);
-  font-size: 13px;
-  font-weight: 900;
-  letter-spacing: 0.06em;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  min-height: 46px;
-  margin-bottom: 4px;
+  min-height: 44px;
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.55),
-    0 4px 0 #5c2e02,
-    0 4px 0 2px #090c10;
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 3px 0 #4d2e0d,
+    0 4px 8px rgba(15, 20, 26, 0.28);
   transition: transform 55ms ease, box-shadow 55ms ease;
 }
 
 .send-btn:active {
-  transform: translateY(3px);
-  box-shadow:
-    inset 0 2px 4px rgba(0, 0, 0, 0.35),
-    0 1px 0 #5c2e02,
-    0 1px 0 2px #090c10;
+  transform: translateY(2.5px);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35), 0 0.5px 0 #4d2e0d;
 }
 
 .send-btn:disabled {
@@ -615,23 +586,27 @@ body {
   cursor: not-allowed;
 }
 
-/* Native dialogs styled as dark anodized service modules */
+/* Precision anodized aluminum dialogs */
 .sheet-dialog {
   width: min(440px, calc(100vw - 28px));
   max-height: 85dvh;
-  background: linear-gradient(180deg, #212830 0%, #151a20 100%);
+  background-color: #1c2127;
+  background-image:
+    url("/pbt-grain.svg"),
+    linear-gradient(180deg, #242a31 0%, #181c21 100%);
+  background-size: 180px 180px, 100% 100%;
   color: #eef3f7;
-  border: 3px solid #9aa6b2;
-  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
   padding: 16px;
   box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.72),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    0 28px 64px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .sheet-dialog::backdrop {
-  background: rgba(10, 14, 18, 0.72);
-  backdrop-filter: blur(4px);
+  background: rgba(15, 20, 26, 0.58);
+  backdrop-filter: blur(5px);
 }
 
 .dialog-header {
@@ -640,81 +615,81 @@ body {
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 12px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+  padding-bottom: 9px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .dialog-header h2 {
   margin: 0;
   font-family: var(--mono);
-  font-size: 15px;
+  font-size: 13.5px;
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #f1f5f9;
+  color: #e8eef4;
 }
 
 .icon-close {
-  border: 2px solid #0c1014;
-  background: linear-gradient(180deg, #d7dfe7 0%, #a5b1bd 100%);
-  color: #11161b;
-  border-radius: 8px;
-  width: 36px;
-  height: 36px;
-  font-size: 16px;
-  font-weight: 900;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #2b3139;
+  color: #e8eef4;
+  border-radius: 7px;
+  width: 34px;
+  height: 34px;
+  font-size: 15px;
+  font-weight: 700;
   cursor: pointer;
 }
 
 .menu-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 
 .menu-item-btn {
   width: 100%;
   text-align: left;
-  border: 2px solid #0d1115;
-  background: linear-gradient(180deg, #2b343f 0%, #1e252d 100%);
-  color: #f1f5f9;
-  border-radius: 9px;
-  padding: 12px 14px;
+  border: 1px solid rgba(0, 0, 0, 0.55);
+  background: linear-gradient(180deg, #2e343c 0%, #242930 100%);
+  color: #eef3f7;
+  border-radius: 8px;
+  padding: 11px 14px;
   font-family: var(--mono);
-  font-size: 13.5px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
   touch-action: manipulation;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 3px 0 #0a0d11;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 0 #101317;
 }
 
 .menu-item-btn:hover,
 .menu-item-btn:active {
-  background: linear-gradient(180deg, #35414f 0%, #26303b 100%);
-  border-color: var(--copper);
+  background: linear-gradient(180deg, #373f49 0%, #2c323b 100%);
+  border-color: rgba(198, 124, 44, 0.55);
 }
 
 .menu-item-btn.danger {
-  color: #fda4af;
+  color: #f4a4a8;
 }
 
 .menu-sep {
   border: 0;
-  border-top: 2px dashed rgba(148, 163, 184, 0.25);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
   margin: 10px 0;
 }
 
 .dialog-copy {
   margin: 0 0 12px;
   font-size: 13.5px;
-  color: #cbd5e1;
+  color: #b7c2cd;
   line-height: 1.45;
 }
 
 .dialog-copy code {
   font-family: var(--mono);
   background: var(--oled-bg);
-  color: #fcd34d;
+  color: #e9c27d;
   padding: 2px 6px;
   border-radius: 5px;
 }
@@ -727,7 +702,7 @@ body {
 
 .pair-error {
   margin: 0;
-  color: #fda4af;
+  color: #f4a4a8;
   font-family: var(--mono);
   font-size: 12.5px;
 }
@@ -745,13 +720,13 @@ body {
   align-items: center;
   justify-content: center;
   background: #ffffff;
-  border: 4px solid var(--copper);
-  border-radius: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  border-radius: 12px;
   padding: 14px;
   margin: 0 auto 14px;
   width: fit-content;
   max-width: 100%;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
 }
 
 .qr-img {
@@ -776,13 +751,14 @@ body {
   margin: 10px 0 0;
   font-family: var(--mono);
   font-size: 11.5px;
-  color: #94a3b8;
+  color: #8f9ba8;
   line-height: 1.4;
 }
 
 @media (max-width: 560px) {
   .topbar {
     grid-template-columns: 1fr auto;
+    padding: 10px 12px;
   }
   .brand-title {
     display: none;
@@ -793,10 +769,13 @@ body {
   }
   .pad-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    padding: 10px;
+    gap: 10px;
+    padding: 9px;
   }
   .bar-row {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .prompt-footer {
+    padding: 8px 10px 12px;
   }
 }

@@ -49,6 +49,8 @@ STATIC_FILES: dict[str, tuple[str, str]] = {
     "/sw.js": ("sw.js", "application/javascript; charset=utf-8"),
     "/icon.svg": ("icon.svg", "image/svg+xml"),
     "/icon-maskable.svg": ("icon-maskable.svg", "image/svg+xml"),
+    "/alu-grain.svg": ("alu-grain.svg", "image/svg+xml"),
+    "/pbt-grain.svg": ("pbt-grain.svg", "image/svg+xml"),
 }
 
 

@@ -271,6 +271,8 @@ class BenchWebRemoteTests(unittest.TestCase):
             ("/sw.js", "application/javascript"),
             ("/icon.svg", "image/svg+xml"),
             ("/icon-maskable.svg", "image/svg+xml"),
+            ("/alu-grain.svg", "image/svg+xml"),
+            ("/pbt-grain.svg", "image/svg+xml"),
         ):
             with self.subTest(path=path):
                 status, headers, body = self.request("GET", path)

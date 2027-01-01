@@ -152,22 +152,39 @@
     els.padGrid.style.setProperty("--cols", String(cols));
 
     els.padGrid.replaceChildren();
-    for (const item of manifest.buttons || []) {
+    const buttons = manifest.buttons || [];
+    buttons.forEach((item, index) => {
       const styleClass = VALID_STYLES.has(item.style) ? `pad-${item.style}` : "pad-canvas";
       const btn = createActionButton(item, `pad-btn ${styleClass}`, triggerAction);
+
+      const cap = document.createElement("span");
+      cap.className = "cap-face";
+
+      const meta = document.createElement("span");
+      meta.className = "cap-meta";
+      const idxEl = document.createElement("span");
+      idxEl.className = "cap-index";
+      idxEl.textContent = String(index + 1).padStart(2, "0");
+      const ledEl = document.createElement("span");
+      ledEl.className = "cap-led";
+      ledEl.setAttribute("aria-hidden", "true");
+      meta.append(idxEl, ledEl);
+      cap.appendChild(meta);
+
       const title = document.createElement("span");
       title.className = "pad-title";
       title.textContent = item.label || item.id;
-      btn.appendChild(title);
+      cap.appendChild(title);
 
       if (item.subtitle) {
         const sub = document.createElement("span");
         sub.className = "pad-sub";
         sub.textContent = item.subtitle;
-        btn.appendChild(sub);
+        cap.appendChild(sub);
       }
+      btn.appendChild(cap);
       els.padGrid.appendChild(btn);
-    }
+    });
 
     const sessions = manifest.session_bar || [];
     els.sessionBar.hidden = sessions.length === 0;

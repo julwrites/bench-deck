@@ -20,129 +20,129 @@ CONFIG_PATH = get_config_path()
 
 CSS = b"""
 window {
-  background-image: linear-gradient(145deg, #d7dee5, #b4bec9 52%, #8d99a7);
+  background-image: linear-gradient(180deg, #cfd4d9, #bec4cb 52%, #adb4bc);
 }
 headerbar {
-  background-image: linear-gradient(180deg, #27303a, #192027);
-  border-bottom: 3px solid #0e1318;
-  color: #e6edf3;
+  background-image: linear-gradient(180deg, #cfd4d9, #c1c7ce);
+  border-bottom: 1px solid rgba(24,30,36,0.28);
+  color: #262c33;
 }
 .pad-btn {
-  border-radius: 12px;
-  padding: 18px 12px;
-  border: 3px solid #0d1115;
-  background-image: linear-gradient(180deg, #3c4652, #2a323b 60%, #1f262d);
-  color: #f8fafc;
-  margin-bottom: 7px;
-  box-shadow: inset 0 2px 0 rgba(255,255,255,0.28), 0 7px 0 #0f1318;
-  transition: background 80ms ease;
+  border-radius: 10px;
+  padding: 16px 12px;
+  border: 1px solid rgba(0,0,0,0.72);
+  background-image: linear-gradient(180deg, #353b42, #2a2f36 68%, #20242a);
+  color: #f1f5f9;
+  margin-bottom: 5px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.20), 0 5px 0 #13161a;
+  transition: background 70ms ease;
 }
 .pad-btn:active {
-  background-image: linear-gradient(180deg, #2a323b, #1c2229);
-  box-shadow: inset 0 3px 5px rgba(0,0,0,0.45), 0 2px 0 #0f1318;
+  background-image: linear-gradient(180deg, #2b3036, #20242a);
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.45), 0 1px 0 #13161a;
 }
 .pad-voice {
-  background-image: linear-gradient(180deg, #2b82d9, #175aa3 60%, #11457e);
-  border-color: #0d1115;
+  background-image: linear-gradient(180deg, #285b8e, #1f4973 68%, #163656);
+  border-color: rgba(0,0,0,0.72);
   color: #ffffff;
-  box-shadow: inset 0 2px 0 rgba(255,255,255,0.38), 0 7px 0 #09274a;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.24), 0 5px 0 #0e2338;
 }
 .pad-voice:active {
-  background-image: linear-gradient(180deg, #1b65b0, #0f3f73);
-  box-shadow: inset 0 3px 5px rgba(0,0,0,0.45), 0 2px 0 #09274a;
+  background-image: linear-gradient(180deg, #1d4770, #13304d);
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.45), 0 1px 0 #0e2338;
 }
 .pad-approve {
-  background-image: linear-gradient(180deg, #26a05a, #177540 60%, #10592f);
-  border-color: #0d1115;
+  background-image: linear-gradient(180deg, #266945, #1e5437 68%, #153e28);
+  border-color: rgba(0,0,0,0.72);
   color: #ffffff;
-  box-shadow: inset 0 2px 0 rgba(255,255,255,0.38), 0 7px 0 #08331a;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.24), 0 5px 0 #0d291a;
 }
 .pad-approve:active {
-  background-image: linear-gradient(180deg, #1a7c44, #0e4f2a);
-  box-shadow: inset 0 3px 5px rgba(0,0,0,0.45), 0 2px 0 #08331a;
+  background-image: linear-gradient(180deg, #1b4f33, #123623);
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.45), 0 1px 0 #0d291a;
 }
 .pad-stop {
-  background-image: linear-gradient(180deg, #dc3545, #a81c28 60%, #7f121c);
-  border-color: #eab308;
+  background-image: linear-gradient(180deg, #a63236, #87262a 68%, #681c1f);
+  border-color: rgba(0,0,0,0.74);
   color: #ffffff;
-  box-shadow: inset 0 2px 0 rgba(255,255,255,0.38), 0 7px 0 #46080e;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 5px 0 #421113;
 }
 .pad-stop:active {
-  background-image: linear-gradient(180deg, #b3222f, #6e1018);
-  box-shadow: inset 0 3px 5px rgba(0,0,0,0.45), 0 2px 0 #46080e;
+  background-image: linear-gradient(180deg, #87262a, #5c181b);
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.45), 0 1px 0 #421113;
 }
 .pad-canvas {
-  background-image: linear-gradient(180deg, #3c4652, #2a323b 60%, #1f262d);
-  border-color: #0d1115;
+  background-image: linear-gradient(180deg, #353b42, #2a2f36 68%, #20242a);
+  border-color: rgba(0,0,0,0.72);
 }
 .pad-clear {
-  background-image: linear-gradient(180deg, #e89217, #bd6b08 60%, #914e04);
-  border-color: #0d1115;
-  color: #fffbeb;
-  box-shadow: inset 0 2px 0 rgba(255,255,255,0.40), 0 7px 0 #4f2802;
+  background-image: linear-gradient(180deg, #b57229, #945b1e 68%, #734615);
+  border-color: rgba(0,0,0,0.72);
+  color: #fffbf2;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.24), 0 5px 0 #4a2c0c;
 }
 .pad-clear:active {
-  background-image: linear-gradient(180deg, #c2730b, #7d4203);
-  box-shadow: inset 0 3px 5px rgba(0,0,0,0.45), 0 2px 0 #4f2802;
+  background-image: linear-gradient(180deg, #945b1e, #663d12);
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.45), 0 1px 0 #4a2c0c;
 }
 .pad-title {
-  font-size: 21px;
-  font-weight: 900;
+  font-size: 20px;
+  font-weight: 700;
 }
 .pad-sub {
   font-family: monospace;
-  font-size: 12px;
-  opacity: 0.86;
+  font-size: 11.5px;
+  opacity: 0.72;
 }
 .quick-btn {
-  border-radius: 8px;
-  padding: 11px 12px;
+  border-radius: 7px;
+  padding: 10px 12px;
   font-family: monospace;
-  font-size: 13px;
-  font-weight: 800;
-  color: #141a20;
-  background-image: linear-gradient(180deg, #d7dfe7, #adb8c4 65%, #94a1af);
-  border: 2px solid #0b0f13;
-  margin-bottom: 4px;
-  box-shadow: inset 0 2px 0 rgba(255,255,255,0.75), 0 5px 0 #4d5866;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #e6ecf2;
+  background-image: linear-gradient(180deg, #383e46, #2a2f36 68%, #21252b);
+  border: 1px solid rgba(0,0,0,0.72);
+  margin-bottom: 3px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 3px 0 #0e1114;
 }
 .quick-btn:active {
-  box-shadow: inset 0 2px 4px rgba(0,0,0,0.3), 0 1px 0 #4d5866;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.45), 0 1px 0 #0e1114;
 }
 .session-btn {
-  border-radius: 8px;
-  padding: 11px 12px;
+  border-radius: 7px;
+  padding: 10px 12px;
   font-family: monospace;
-  font-size: 13px;
-  font-weight: 800;
-  background-image: linear-gradient(180deg, #2563eb, #1d4ed8);
-  border: 2px solid #0b0f13;
+  font-size: 12.5px;
+  font-weight: 700;
+  background-image: linear-gradient(180deg, #285685, #1d3f63);
+  border: 1px solid rgba(0,0,0,0.72);
   color: #eff6ff;
-  box-shadow: inset 0 2px 0 rgba(255,255,255,0.32), 0 5px 0 #1e3a8a;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.20), 0 3px 0 #0c1b2c;
 }
 .session-btn:active {
-  background-image: linear-gradient(180deg, #1d4ed8, #1e40af);
+  background-image: linear-gradient(180deg, #1d3f63, #152e4a);
 }
 .menu-item-btn {
-  border-radius: 9px;
+  border-radius: 8px;
   padding: 10px 14px;
   font-family: monospace;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   background: transparent;
 }
 .menu-item-btn:hover,
 .menu-item-btn:active {
-  background: rgba(229,152,56,0.18);
+  background: rgba(198,124,44,0.18);
 }
 .status-label {
   font-family: monospace;
-  font-size: 12px;
-  font-weight: 700;
-  color: #5eead4;
-  background-color: #0a0e11;
-  border: 2px solid #0c1014;
-  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #cbe9df;
+  background-color: #0c1013;
+  border: 1px solid rgba(15,20,26,0.85);
+  border-radius: 6px;
   padding: 4px 10px;
 }
 """
