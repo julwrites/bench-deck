@@ -56,3 +56,10 @@ bench-run exec voice
   ```
 - Environment overrides: `BENCH_WORKDIR`, `BENCH_DECK_CONFIG`, `BENCH_ZONES_CONFIG`, `BENCH_AGY_SOCK`, `BENCH_AGY_BIN`, `BENCH_TERMINAL`.
 - Secrets/tokens (for future PWA pairing) live strictly outside the repository in `~/.config/bench-deck/` and are excluded by `.gitignore`.
+
+## Testing
+Run the full unit, CLI, and secrets/hygiene test suite (zero external dependencies):
+```bash
+python3 -m unittest discover -s tests -v
+```
+Tests also run automatically via GitHub Actions on every push and pull request (`.github/workflows/ci.yml`), including checks that no API keys, tokens, private keys, secret files, hardcoded home paths, or raw shell commands in `public_manifest` slip into the repository.
