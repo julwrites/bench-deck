@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#14161a">
+  <meta name="theme-color" content="#0e1215">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Bench Deck">
@@ -20,7 +20,7 @@
         <span id="conn-dot" class="conn-dot offline" aria-hidden="true"></span>
         <span id="status-text" class="status-text" role="status" aria-live="polite">Connecting…</span>
       </div>
-      <h1 class="brand-title">Bench Deck <span class="brand-sub">Remote</span></h1>
+      <h1 class="brand-title">BENCH DECK <span class="brand-sub">LAB</span></h1>
       <div class="top-actions">
         <button id="qr-btn" type="button" class="top-btn" aria-haspopup="dialog" aria-controls="qr-dialog">📱 Pair</button>
         <button id="menu-btn" type="button" class="top-btn" aria-haspopup="dialog" aria-controls="menu-dialog">☰ Menu</button>
@@ -35,6 +35,7 @@
 
     <footer class="prompt-footer">
       <form id="text-form" class="text-form" autocomplete="off">
+        <span class="prompt-prefix" aria-hidden="true">&gt;</span>
         <label class="sr-only" for="text-input">Send prompt or command to agy</label>
         <input
           id="text-input"
@@ -45,7 +46,7 @@
           placeholder="Type or dictate prompt to agy…"
           maxlength="2000"
         >
-        <button id="text-send-btn" type="submit" class="send-btn">Send</button>
+        <button id="text-send-btn" type="submit" class="send-btn">Send ↵</button>
       </form>
     </footer>
   </div>
