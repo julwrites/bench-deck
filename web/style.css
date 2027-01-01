@@ -76,6 +76,8 @@ body {
   display: flex;
   flex-direction: column;
   height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
   padding-top: env(safe-area-inset-top);
   padding-bottom: env(safe-area-inset-bottom);
   padding-left: env(safe-area-inset-left);
@@ -153,6 +155,7 @@ body {
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 13px;
@@ -164,13 +167,16 @@ body {
   min-height: 0;
   display: grid;
   grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
-  grid-auto-rows: minmax(90px, 1fr);
+  grid-auto-rows: minmax(0, 1fr);
   gap: 12px;
 }
 
 .pad-btn {
   position: relative;
   display: flex;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
@@ -219,19 +225,25 @@ body {
 }
 
 .pad-title {
-  font-size: clamp(16px, 2.2vw, 21px);
+  font-size: clamp(13px, 2.2vw, 21px);
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.15;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .pad-sub {
-  font-size: clamp(10.5px, 1.25vw, 12px);
-  line-height: 1.25;
+  font-size: clamp(10px, 1.25vw, 12px);
+  line-height: 1.2;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .bar-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
   gap: 8px;
   flex: none;
 }
@@ -239,7 +251,11 @@ body {
 .quick-btn,
 .session-btn {
   min-height: 44px;
-  padding: 10px 8px;
+  min-width: 0;
+  padding: 10px 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
@@ -1424,18 +1440,21 @@ body {
 }
 
 /* ==========================================================================
-   Responsive Breakpoints (Phones / Narrow Portrait)
+   Responsive Breakpoints (Phones / Narrow Portrait / Compact Split Windows)
    ========================================================================== */
-@media (max-width: 560px) {
+@media (max-width: 680px) {
   .topbar {
     grid-template-columns: 1fr auto;
-    padding: 10px 12px;
+    padding: 8px 12px;
   }
   .brand-title {
     display: none;
   }
+}
+
+@media (max-width: 560px) {
   .deck-body {
-    padding: 12px 10px;
+    padding: 10px;
     gap: 10px;
   }
   .pad-grid {
@@ -1446,13 +1465,98 @@ body {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .prompt-footer {
-    padding: 8px 10px 12px;
+    padding: 8px 10px 10px;
   }
   .theme-picker {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   :root[data-theme="pedalboard"] .stomp-switch {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@media (max-height: 640px) {
+  .topbar {
+    min-height: 44px;
+    padding: 6px 12px;
+  }
+  .top-btn {
+    min-height: 32px;
+    padding: 5px 10px;
+    font-size: 11px;
+  }
+  .status-cluster {
+    padding: 4px 8px;
+  }
+  .deck-body {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  .deck-body::before,
+  .deck-body::after {
+    display: none;
+  }
+  .pad-grid,
+  :root[data-theme="hardware"] .pad-grid,
+  :root[data-theme="pedalboard"] .pad-grid {
+    gap: 8px;
+    padding: 7px;
+  }
+  .cap-face,
+  :root[data-theme="hardware"] .cap-face,
+  :root[data-theme="flat"] .cap-face,
+  :root[data-theme="line"] .cap-face,
+  :root[data-theme="pedalboard"] .cap-face {
+    padding: 16px 8px 8px;
+    gap: 2px;
+  }
+  .cap-meta,
+  :root[data-theme="pedalboard"] .cap-meta {
+    top: 5px;
+    left: 7px;
+    right: 7px;
+  }
+  .pad-title,
+  :root[data-theme="pedalboard"] .pad-title,
+  :root[data-theme="line"] .pad-title {
+    font-size: clamp(12.5px, 1.8vw, 16px);
+  }
+  .pad-sub {
+    display: none;
+  }
+  :root[data-theme="pedalboard"] .stomp-switch {
+    width: 26px;
+    height: 26px;
+    margin-top: 2px;
+    border-width: 2px;
+    box-shadow:
+      0 0 0 2px #a7b0ba,
+      0 0 0 3px rgba(0, 0, 0, 0.68),
+      0 3px 5px rgba(0, 0, 0, 0.6);
+  }
+  :root[data-theme="pedalboard"] .stomp-switch::after {
+    inset: 4px;
+  }
+  .bar-row,
+  :root[data-theme="hardware"] .bar-row,
+  :root[data-theme="pedalboard"] .bar-row {
+    padding: 5px;
+    gap: 6px;
+  }
+  .quick-btn,
+  .session-btn {
+    min-height: 34px;
+    padding: 6px 4px;
+    font-size: 11px;
+  }
+  .prompt-footer {
+    padding: 6px 10px 8px;
+  }
+  .text-input,
+  .send-btn {
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 13px;
   }
 }
