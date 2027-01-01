@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Send keys or text directly into the running bench-agy PTY session."""
+import os
+import socket
+import sys
+import time
+
+SOCK_PATH = f"/run/user/{os.getuid()}/bench-agy.sock"
+
+KEYS = {
+    "f5": b"\x1b[15~",
+    "voice": b"\x1b[15~",
+    "f6": b"\x1b[17~",
+    "live": b"\x1b[17~",
+    "enter": b"\r",
+    "return": b"\r",
+    "esc": b"\x1b",
+    "escape": b"\x1b",
+    "up": b"\x1b[A",
+    "down": b"\x1b[B",
+    "right": b"\x1b[C",
+    "left": b"\x1b[D",
+    "tab": b"\t",
+    "shift+tab": b"\x1b[Z",
+    "ctrl+c": b"\x03",
+    "ctrl+e": b"\x05",
+    "ctrl+l": b"\x0c",
+    "ctrl+u": b"\x15",
+    "ctrl+w": b"\x17",
+    "clear-draft": b"\x05\x15",
+    "y": b"y\r",
+    "n": b"n\r",
+}
+
+
+def send_raw(data: bytes):
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+        s.connect(SOCK_PATH)
+        s.sendall(data)
+
+
+def main():
+    if len(sys.argv) < 3:
+        print("Usage: bench-send <key|text|raw> <value>")
+        sys.exit(1)
+    mode = sys.argv[1].lower()
+    val = " ".join(sys.argv[2:])
+    if mode == "key":
+        key_name = val.lower()
+        if key_name == "rewind":
+            send_raw(b"\x1b")
+            time.sleep(0.08)
+            send_raw(b"\x1b")
+            return
+        seq = KEYS.get(key_name)
+        if seq is None:
+            print(f"Unknown key: {val}. Available: {', '.join(sorted(KEYS))}", file=sys.stderr)
+            sys.exit(1)
+        send_raw(seq)
+    elif mode == "text":
+        send_raw(val.encode("utf-8"))
+        time.sleep(0.08)
+        send_raw(b"\r")
+    elif mode == "raw":
+        send_raw(val.encode("utf-8"))
+    else:
+        print(f"Unknown mode: {mode}", file=sys.stderr)
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

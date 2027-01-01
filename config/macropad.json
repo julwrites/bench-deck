@@ -1,0 +1,101 @@
+{
+  "columns": 3,
+  "buttons": [
+    {
+      "label": "⇅  Swap Canvas",
+      "subtitle": "Pull / Push / Swap Top ↔ Surface",
+      "style": "canvas",
+      "cmd": ["/home/julianteh/.local/bin/bench-place", "swap"]
+    },
+    {
+      "label": "↕️  Top / Full",
+      "subtitle": "Toggle Dell split / full screen",
+      "style": "canvas",
+      "cmd": ["/home/julianteh/.local/bin/bench-place", "toggle-full"]
+    },
+    {
+      "label": "⌫  Clear Draft",
+      "subtitle": "Wipe garbled voice input",
+      "style": "clear",
+      "cmd": ["/home/julianteh/.local/bin/bench-send", "key", "clear-draft"]
+    },
+    {
+      "label": "🎙️  Voice",
+      "subtitle": "Dictate to agy (F5)",
+      "style": "voice",
+      "cmd": ["/home/julianteh/.local/bin/bench-send", "key", "f5"]
+    },
+    {
+      "label": "✅  Approve",
+      "subtitle": "Send Enter to agy",
+      "style": "approve",
+      "cmd": ["/home/julianteh/.local/bin/bench-send", "key", "enter"]
+    },
+    {
+      "label": "⛔  Stop",
+      "subtitle": "Interrupt / Esc",
+      "style": "stop",
+      "cmd": ["/home/julianteh/.local/bin/bench-send", "key", "esc"]
+    }
+  ],
+  "quick_bar": [
+    {
+      "label": "🗣️ Live",
+      "cmd": ["/home/julianteh/.local/bin/bench-send", "key", "f6"]
+    },
+    {
+      "label": "⚡ Mode",
+      "cmd": ["/home/julianteh/.local/bin/bench-send", "key", "shift+tab"]
+    },
+    {
+      "label": "⬆️ Up",
+      "cmd": ["/home/julianteh/.local/bin/bench-send", "key", "up"]
+    },
+    {
+      "label": "⬇️ Down",
+      "cmd": ["/home/julianteh/.local/bin/bench-send", "key", "down"]
+    },
+    {
+      "label": "🔀 Sessions",
+      "cmd": ["/home/julianteh/.local/bin/bench-send", "text", "/resume"]
+    },
+    {
+      "label": "✖️ Close",
+      "cmd": ["/home/julianteh/.local/bin/bench-place", "close-canvas"]
+    }
+  ],
+  "menu": [
+    {
+      "label": "🧠 Switch Model (/model)",
+      "cmd": ["/home/julianteh/.local/bin/bench-send", "text", "/model"]
+    },
+    {
+      "label": "✨ New Chat (/new)",
+      "cmd": ["/home/julianteh/.local/bin/bench-send", "text", "/new"]
+    },
+    {
+      "label": "⏪ Rewind Turn (Esc×2)",
+      "cmd": ["/home/julianteh/.local/bin/bench-send", "key", "rewind"]
+    },
+    {
+      "label": "🧹 Compact Context (/compact)",
+      "cmd": ["/home/julianteh/.local/bin/bench-send", "text", "/compact"]
+    },
+    {
+      "label": "📐 Reset Layout",
+      "cmd": ["/home/julianteh/.local/bin/bench-place", "reset-layout"]
+    },
+    {
+      "label": "🔄 Restart agy (Auto)",
+      "cmd": ["/home/julianteh/.local/bin/bench-restart", "--continue"]
+    },
+    {
+      "label": "🚀 Restart agy (Turbo)",
+      "cmd": ["/home/julianteh/.local/bin/bench-restart", "--continue", "--dangerously-skip-permissions"]
+    },
+    {
+      "label": "💻 Open Terminal (Last Resort)",
+      "cmd": ["systemd-run", "--user", "/usr/bin/ptyxis", "--new-window", "-d", "/home/julianteh/workbench"]
+    }
+  ]
+}
