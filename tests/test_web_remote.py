@@ -312,6 +312,52 @@ class BenchWebRemoteTests(unittest.TestCase):
         ts_info = json.loads(ts_body)
         self.assertEqual(ts_info["pairing_url"], f"https://bench.tailnet.ts.net/?pair={self.token}")
 
+    def test_http11_keepalive_connection_reuse_after_post_body(self) -> None:
+        """Regression test: POST endpoints with JSON bodies must drain rfile on keep-alive sockets."""
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        try:
+            conn.request(
+                "POST",
+                "/api/session",
+                body=b"{}",
+                headers={
+                    "Authorization": f"Bearer {self.token}",
+                    "Content-Type": "application/json",
+                },
+            )
+            r1 = conn.getresponse()
+            r1.read()
+            self.assertEqual(r1.status, 200)
+            cookie = r1.getheader("Set-Cookie", "").split(";", 1)[0]
+
+            # Reuse the exact same TCP connection immediately for GET /api/manifest
+            conn.request("GET", "/api/manifest", headers={"Cookie": cookie})
+            r2 = conn.getresponse()
+            r2.read()
+            self.assertEqual(r2.status, 200)
+
+            # Reuse again for POST /api/actions/ping with body="{}" followed by GET /api/pair
+            conn.request(
+                "POST",
+                "/api/actions/ping",
+                body=b"{}",
+                headers={
+                    "Cookie": cookie,
+                    "X-Bench-Client": "pwa",
+                    "Content-Type": "application/json",
+                },
+            )
+            r3 = conn.getresponse()
+            self.assertEqual(r3.status, 200)
+            self.assertEqual(json.loads(r3.read())["output"], "pong")
+
+            conn.request("GET", "/api/pair", headers={"Cookie": cookie})
+            r4 = conn.getresponse()
+            self.assertEqual(r4.status, 200)
+            self.assertIn("pairing_url", json.loads(r4.read()))
+        finally:
+            conn.close()
+
     def test_sse_events_hello_handshake(self) -> None:
         conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
         try:

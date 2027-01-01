@@ -299,13 +299,33 @@ class BenchWebHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def _read_json_body(self) -> tuple[dict[str, Any] | None, str | None]:
+    def _drain_body(self) -> None:
+        if getattr(self, "_body_consumed", False):
+            return
+        self._body_consumed = True
         length_str = self.headers.get("Content-Length", "0")
         try:
             length = int(length_str)
         except ValueError:
+            self.close_connection = True
+            return
+        if length <= 0:
+            return
+        if length > MAX_BODY_BYTES:
+            self.close_connection = True
+            return
+        self.rfile.read(length)
+
+    def _read_json_body(self) -> tuple[dict[str, Any] | None, str | None]:
+        self._body_consumed = True
+        length_str = self.headers.get("Content-Length", "0")
+        try:
+            length = int(length_str)
+        except ValueError:
+            self.close_connection = True
             return None, "Invalid Content-Length"
         if length < 0 or length > MAX_BODY_BYTES:
+            self.close_connection = True
             return None, "Request body too large"
         if length == 0:
             return {}, None
@@ -439,6 +459,7 @@ class BenchWebHandler(BaseHTTPRequestHandler):
         self._serve_static(path)
 
     def do_POST(self) -> None:
+        self._body_consumed = False
         parsed = urllib.parse.urlsplit(self.path)
         path = parsed.path
 
@@ -451,6 +472,8 @@ class BenchWebHandler(BaseHTTPRequestHandler):
                     return
                 if body and isinstance(body.get("token"), str):
                     token = body["token"].strip()
+            else:
+                self._drain_body()
             if not self._token_valid(token):
                 self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "Invalid pairing token"})
                 return
@@ -471,6 +494,7 @@ class BenchWebHandler(BaseHTTPRequestHandler):
             return
 
         if path.startswith("/api/actions/"):
+            self._drain_body()
             ok, status, err = self._check_auth(require_csrf_header=True)
             if not ok:
                 self._send_json(status, {"error": err})
@@ -512,6 +536,7 @@ class BenchWebHandler(BaseHTTPRequestHandler):
         if path == "/api/text":
             ok, status, err = self._check_auth(require_csrf_header=True)
             if not ok:
+                self._drain_body()
                 self._send_json(status, {"error": err})
                 return
             body, body_err = self._read_json_body()
@@ -548,9 +573,12 @@ class BenchWebHandler(BaseHTTPRequestHandler):
             self._send_json(HTTPStatus.OK if rc == 0 else HTTPStatus.BAD_GATEWAY, result)
             return
 
+        self._drain_body()
         self._send_json(HTTPStatus.NOT_FOUND, {"error": "Unknown API endpoint"})
 
     def do_DELETE(self) -> None:
+        self._body_consumed = False
+        self._drain_body()
         parsed = urllib.parse.urlsplit(self.path)
         if parsed.path == "/api/session":
             self._send_json(
