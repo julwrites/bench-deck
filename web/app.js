@@ -449,6 +449,7 @@
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
 
+    const wantQr = window.location.hash === "#qr";
     const params = new URLSearchParams(window.location.search);
     const pairParam = params.get("pair");
     if (pairParam) {
@@ -469,6 +470,10 @@
 
     if (await loadManifest()) {
       connectEvents();
+      if (wantQr) {
+        window.history.replaceState({}, "", window.location.pathname);
+        openQrDialog();
+      }
     }
   }
 
