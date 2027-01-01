@@ -284,6 +284,10 @@ class BenchWebRemoteTests(unittest.TestCase):
                 if path == "/manifest.webmanifest":
                     pwa = json.loads(body)
                     self.assertEqual(pwa["display"], "standalone")
+                if path == "/style.css":
+                    css_text = body.decode("utf-8")
+                    for theme_name in ("flat", "line", "hardware", "pedalboard"):
+                        self.assertIn(f'data-theme="{theme_name}"', css_text)
 
     def test_pairing_info_and_qr_svg_endpoints(self) -> None:
         auth = {"Authorization": f"Bearer {self.token}"}

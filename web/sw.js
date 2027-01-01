@@ -1,4 +1,4 @@
-const CACHE_NAME = "bench-deck-shell-v5";
+const CACHE_NAME = "bench-deck-shell-v6";
 const SHELL_ASSETS = [
   "/",
   "/style.css",

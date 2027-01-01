@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="hardware">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -22,6 +22,7 @@
       </div>
       <h1 class="brand-title">BENCH DECK <span class="brand-sub">MK·I</span></h1>
       <div class="top-actions">
+        <button id="theme-cycle-btn" type="button" class="top-btn" title="Switch visual style">Hardware</button>
         <button id="qr-btn" type="button" class="top-btn" aria-haspopup="dialog" aria-controls="qr-dialog">Pair</button>
         <button id="menu-btn" type="button" class="top-btn" aria-haspopup="dialog" aria-controls="menu-dialog">Menu</button>
       </div>
@@ -56,6 +57,16 @@
       <h2 id="menu-title">Bench Deck Menu</h2>
       <button type="button" class="icon-close" data-close-dialog aria-label="Close menu">✕</button>
     </div>
+    <div class="theme-section">
+      <span class="theme-section-label">Style</span>
+      <div id="theme-picker" class="theme-picker" role="group" aria-label="Select visual theme">
+        <button type="button" class="theme-chip" data-theme-choice="flat">Flat</button>
+        <button type="button" class="theme-chip" data-theme-choice="line">Line</button>
+        <button type="button" class="theme-chip" data-theme-choice="hardware">Hardware</button>
+        <button type="button" class="theme-chip" data-theme-choice="pedalboard">Pedalboard</button>
+      </div>
+    </div>
+    <hr class="menu-sep">
     <div id="menu-list" class="menu-list"></div>
     <hr class="menu-sep">
     <div class="menu-list">

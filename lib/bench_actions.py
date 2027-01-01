@@ -14,6 +14,8 @@ from pathlib import Path
 from typing import Any, Iterator
 
 ACTION_GROUPS = ("buttons", "session_bar", "quick_bar", "menu")
+VALID_THEMES = ("flat", "line", "hardware", "pedalboard")
+DEFAULT_THEME = "hardware"
 REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -134,9 +136,13 @@ def find_action(cfg: dict[str, Any], action_id: str) -> dict[str, Any] | None:
 
 def public_manifest(cfg: dict[str, Any]) -> dict[str, Any]:
     """Return a client-safe UI/action manifest without exposing raw shell commands."""
+    raw_theme = str(cfg.get("theme", DEFAULT_THEME)).strip().lower()
+    theme = raw_theme if raw_theme in VALID_THEMES else DEFAULT_THEME
     manifest: dict[str, Any] = {
         "schema_version": cfg.get("schema_version", 1),
         "columns": max(1, int(cfg.get("columns", 3))),
+        "theme": theme,
+        "themes": list(VALID_THEMES),
     }
     for group in ACTION_GROUPS:
         manifest[group] = []

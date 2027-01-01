@@ -1,9 +1,14 @@
+/* ==========================================================================
+   Bench Deck Remote — Multi-Theme Stylesheet
+   Themes: flat | line | hardware | pedalboard
+   ========================================================================== */
+
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
   --mono: ui-monospace, "JetBrains Mono", "Fira Code", SFMono-Regular, Menlo, Consolas, monospace;
   --sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
-  /* 6061-T6 brushed & bead-blasted aluminum chassis */
+  /* Default (hardware) tokens */
   --alu-top: #cfd4d9;
   --alu-mid: #bec4cb;
   --alu-bot: #adb4bc;
@@ -11,13 +16,10 @@
   --alu-seam-light: rgba(255, 255, 255, 0.62);
   --engraved: #2d343b;
   --engraved-muted: #55606b;
-
-  /* Recessed OLED glass */
   --oled-bg: #0c1013;
   --oled-fg: #cbe9df;
   --accent-ochre: #c67c2c;
 
-  /* Sculpted matte PBT industrial keycap palettes (skirt + concave dish face) */
   --canvas-skirt: #1c2025;
   --canvas-side: #252a30;
   --canvas-face: #30353c;
@@ -53,13 +55,6 @@ body {
   margin: 0;
   padding: 0;
   height: 100%;
-  background-color: var(--alu-mid);
-  background-image:
-    url("/alu-grain.svg"),
-    radial-gradient(120% 80% at 22% 0%, rgba(255, 255, 255, 0.42) 0%, transparent 56%),
-    linear-gradient(180deg, var(--alu-top) 0%, var(--alu-mid) 52%, var(--alu-bot) 100%);
-  background-size: 320px 320px, 100% 100%, 100% 100%;
-  color: var(--engraved);
   font-family: var(--sans);
   overscroll-behavior: none;
   -webkit-text-size-adjust: 100%;
@@ -87,49 +82,35 @@ body {
   padding-right: env(safe-area-inset-right);
 }
 
-/* Continuous machined aluminum top fascia with etched seam */
 .topbar {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: 12px;
-  padding: 12px 18px 11px;
-  border-bottom: 1px solid var(--alu-seam-dark);
-  box-shadow: 0 1px 0 var(--alu-seam-light);
-  min-height: 60px;
+  gap: 10px;
+  padding: 11px 16px;
+  min-height: 58px;
 }
 
-/* Flush dark-glass OLED status display recessed into aluminum */
 .status-cluster {
   position: relative;
   display: flex;
   align-items: center;
   gap: 9px;
   min-width: 0;
-  background:
-    linear-gradient(160deg, rgba(255, 255, 255, 0.06) 0%, transparent 45%),
-    var(--oled-bg);
-  border: 1px solid rgba(15, 20, 26, 0.85);
-  box-shadow:
-    inset 0 2px 6px rgba(0, 0, 0, 0.9),
-    0 1px 0 rgba(255, 255, 255, 0.65);
-  border-radius: 6px;
-  padding: 6px 10px;
   max-width: 100%;
 }
 
 .conn-dot {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   flex: none;
   background: #475569;
-  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.6);
 }
 
 .conn-dot.online {
-  background: #5eead4;
-  box-shadow: 0 0 6px rgba(94, 234, 212, 0.75);
+  background: #4ade80;
+  box-shadow: 0 0 6px rgba(74, 222, 128, 0.75);
 }
 
 .conn-dot.warn {
@@ -143,174 +124,60 @@ body {
 }
 
 .status-text {
-  font-family: var(--mono);
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  color: var(--oled-fg);
+  font-size: 12px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* Laser-etched aluminum panel silkscreen title */
 .brand-title {
   margin: 0;
-  font-family: var(--mono);
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
   text-align: center;
-  color: var(--engraved);
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.62);
-}
-
-.brand-sub {
-  font-weight: 700;
-  color: var(--engraved-muted);
-  font-size: 10.5px;
-  letter-spacing: 0.16em;
-  margin-left: 4px;
-  padding-left: 8px;
-  border-left: 1px solid rgba(45, 52, 59, 0.28);
 }
 
 .top-actions {
   justify-self: end;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
 }
 
-/* Low-profile machined aluminum micro-buttons */
 .top-btn {
-  border: 1px solid rgba(30, 36, 44, 0.34);
-  background:
-    url("/alu-grain.svg"),
-    linear-gradient(180deg, #dde2e7 0%, #c4cbd2 58%, #b3bbc3 100%);
-  background-size: 240px 240px, 100% 100%;
-  color: #20262c;
-  border-radius: 6px;
-  padding: 7px 13px;
-  font-family: var(--mono);
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   min-height: 36px;
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    0 2px 0 rgba(36, 43, 52, 0.36),
-    0 3px 6px rgba(15, 20, 26, 0.16);
-  transition: transform 60ms ease, box-shadow 60ms ease;
 }
 
-.top-btn:active {
-  transform: translateY(1.5px);
-  box-shadow:
-    inset 0 1px 3px rgba(0, 0, 0, 0.22),
-    0 0.5px 0 rgba(36, 43, 52, 0.36);
-}
-
-/* Main aluminum faceplate deck with subtle counterbored fasteners */
 .deck-body {
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 18px 18px 14px;
+  gap: 13px;
+  padding: 14px 16px;
 }
 
-.deck-body::before,
-.deck-body::after {
-  content: "";
-  position: absolute;
-  top: 7px;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 50% 50%, #3a4149 0 2.2px, transparent 2.5px),
-    radial-gradient(circle at 35% 30%, #eef2f5 0%, #99a2ac 60%, #5c656f 100%);
-  box-shadow:
-    inset 0 1px 1px rgba(0, 0, 0, 0.38),
-    0 1px 0 rgba(255, 255, 255, 0.65);
-  pointer-events: none;
-}
-.deck-body::before {
-  left: 9px;
-}
-.deck-body::after {
-  right: 9px;
-}
-
-/* CNC-milled recessed key-matrix pocket */
 .pad-grid {
   flex: 1 1 auto;
   min-height: 0;
   display: grid;
   grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
-  grid-auto-rows: minmax(96px, 1fr);
+  grid-auto-rows: minmax(90px, 1fr);
   gap: 12px;
-  padding: 12px;
-  border-radius: 14px;
-  background: #14181c;
-  border: 1px solid rgba(12, 16, 20, 0.85);
-  box-shadow:
-    inset 0 4px 12px rgba(0, 0, 0, 0.82),
-    inset 0 1px 0 rgba(0, 0, 0, 0.9),
-    0 1px 0 rgba(255, 255, 255, 0.72);
 }
 
-/* Outer tapered mechanical keycap body (skirt + bevel wall) */
 .pad-btn {
-  --cap-skirt: var(--canvas-skirt);
-  --cap-side: var(--canvas-side);
-  --cap-face: var(--canvas-face);
-  --cap-led: var(--canvas-led);
-
   position: relative;
   display: flex;
-  padding: 5px 7px 11px;
-  border-radius: 11px;
-  border: 1px solid rgba(0, 0, 0, 0.72);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--cap-side) 115%, white 10%) 0%,
-    var(--cap-side) 58%,
-    var(--cap-skirt) 100%
-  );
-  color: #f1f5f9;
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    inset 0 -2px 3px rgba(0, 0, 0, 0.45),
-    0 4px 0 rgba(6, 8, 10, 0.95),
-    0 8px 14px rgba(0, 0, 0, 0.52);
-  transition: transform 55ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 55ms ease;
 }
 
-/* Tactile mechanical switch actuation (3.5px travel into pocket) */
-.pad-btn:active,
-.pad-btn.is-busy {
-  transform: translateY(3.5px);
-  box-shadow:
-    inset 0 2px 5px rgba(0, 0, 0, 0.52),
-    0 0.5px 0 rgba(6, 8, 10, 0.95),
-    0 2px 4px rgba(0, 0, 0, 0.45);
-}
-
-/* Inner sculpted concave matte PBT keycap surface */
 .cap-face {
   position: relative;
   flex: 1 1 auto;
@@ -319,41 +186,14 @@ body {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  padding: 22px 10px 14px;
-  border-radius: 7px;
-  background-color: var(--cap-face);
-  background-image:
-    url("/pbt-grain.svg"),
-    /* Subtle spherical concave dish shading */
-    radial-gradient(
-      90% 85% at 50% 42%,
-      rgba(0, 0, 0, 0.14) 0%,
-      rgba(0, 0, 0, 0.02) 55%,
-      rgba(255, 255, 255, 0.1) 100%
-    ),
-    linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.08) 0%,
-      rgba(0, 0, 0, 0.08) 100%
-    );
-  background-size: 160px 160px, 100% 100%, 100% 100%;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    inset 0 -1px 1px rgba(0, 0, 0, 0.28),
-    0 1px 2px rgba(0, 0, 0, 0.35);
   text-align: center;
-}
-
-.pad-btn:active .cap-face,
-.pad-btn.is-busy .cap-face {
-  filter: brightness(1.06);
 }
 
 .cap-meta {
   position: absolute;
-  top: 7px;
-  left: 9px;
-  right: 9px;
+  top: 8px;
+  left: 10px;
+  right: 10px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -365,154 +205,55 @@ body {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: rgba(255, 255, 255, 0.44);
 }
 
-/* Frosted pinpoint SMD LED lightpipe */
 .cap-led {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: radial-gradient(circle at 38% 35%, #ffffff 0%, var(--cap-led) 62%, rgba(0, 0, 0, 0.35) 100%);
-  box-shadow:
-    0 0 0 1.5px rgba(0, 0, 0, 0.45),
-    0 0 7px color-mix(in srgb, var(--cap-led) 80%, transparent);
 }
 
-/* Industrial keycap color variants */
-.pad-voice {
-  --cap-skirt: var(--voice-skirt);
-  --cap-side: var(--voice-side);
-  --cap-face: var(--voice-face);
-  --cap-led: var(--voice-led);
-}
-
-.pad-approve {
-  --cap-skirt: var(--approve-skirt);
-  --cap-side: var(--approve-side);
-  --cap-face: var(--approve-face);
-  --cap-led: var(--approve-led);
-}
-
-.pad-stop {
-  --cap-skirt: var(--stop-skirt);
-  --cap-side: var(--stop-side);
-  --cap-face: var(--stop-face);
-  --cap-led: var(--stop-led);
-}
-
-.pad-clear {
-  --cap-skirt: var(--clear-skirt);
-  --cap-side: var(--clear-side);
-  --cap-face: var(--clear-face);
-  --cap-led: var(--clear-led);
-}
-
-.pad-canvas {
-  --cap-skirt: var(--canvas-skirt);
-  --cap-side: var(--canvas-side);
-  --cap-face: var(--canvas-face);
-  --cap-led: var(--canvas-led);
+/* Hidden on flat/line/hardware; revealed as circular chrome stomp actuator on pedalboard */
+.stomp-switch {
+  display: none;
 }
 
 .pad-title {
   font-size: clamp(16px, 2.2vw, 21px);
   font-weight: 700;
-  letter-spacing: 0.01em;
   line-height: 1.2;
-  color: rgba(255, 255, 255, 0.94);
-  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.4);
 }
 
 .pad-sub {
-  font-family: var(--mono);
-  font-size: clamp(10px, 1.2vw, 11.5px);
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.66);
+  font-size: clamp(10.5px, 1.25vw, 12px);
   line-height: 1.25;
 }
 
-/* Milled auxiliary micro-switch bar */
 .bar-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
   gap: 8px;
   flex: none;
-  padding: 8px;
-  border-radius: 10px;
-  background: #171b20;
-  border: 1px solid rgba(12, 16, 20, 0.85);
-  box-shadow:
-    inset 0 3px 8px rgba(0, 0, 0, 0.78),
-    0 1px 0 rgba(255, 255, 255, 0.68);
 }
 
 .quick-btn,
 .session-btn {
-  border-radius: 7px;
-  padding: 10px 8px;
   min-height: 44px;
-  font-family: var(--mono);
-  font-size: 12.5px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  padding: 10px 8px;
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 55ms ease, box-shadow 55ms ease;
 }
 
-.quick-btn {
-  background-color: #2d3239;
-  background-image:
-    url("/pbt-grain.svg"),
-    linear-gradient(180deg, #383e46 0%, #2a2f36 68%, #21252b 100%);
-  background-size: 140px 140px, 100% 100%;
-  color: #e6ecf2;
-  border: 1px solid rgba(0, 0, 0, 0.7);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 3px 0 #0e1114,
-    0 4px 7px rgba(0, 0, 0, 0.4);
-}
-
-.quick-btn:active {
-  transform: translateY(2.5px);
-  box-shadow:
-    inset 0 1px 3px rgba(0, 0, 0, 0.45),
-    0 0.5px 0 #0e1114;
-}
-
-.session-btn {
-  background-color: #20456b;
-  background-image:
-    url("/pbt-grain.svg"),
-    linear-gradient(180deg, #285685 0%, #1d3f63 100%);
-  background-size: 140px 140px, 100% 100%;
-  border: 1px solid rgba(0, 0, 0, 0.7);
-  color: #eff6ff;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    0 3px 0 #0c1b2c;
-}
-
-.session-btn:active {
-  transform: translateY(2.5px);
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45), 0 0.5px 0 #0c1b2c;
-}
-
-/* Flush aluminum lower bezel with recessed serial console */
 .prompt-footer {
-  padding: 10px 18px 14px;
-  border-top: 1px solid var(--alu-seam-dark);
-  box-shadow: inset 0 1px 0 var(--alu-seam-light);
+  padding: 10px 16px 13px;
 }
 
 .text-form {
   display: flex;
-  gap: 10px;
+  gap: 9px;
   align-items: center;
 }
 
@@ -520,65 +261,23 @@ body {
   font-family: var(--mono);
   font-size: 15px;
   font-weight: 800;
-  color: var(--engraved);
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
   user-select: none;
 }
 
 .text-input {
   flex: 1 1 auto;
   min-width: 0;
-  background: var(--oled-bg);
-  color: var(--oled-fg);
-  border: 1px solid rgba(12, 16, 20, 0.88);
-  box-shadow:
-    inset 0 2px 7px rgba(0, 0, 0, 0.9),
-    0 1px 0 rgba(255, 255, 255, 0.68);
-  border-radius: 7px;
   padding: 10px 13px;
-  font-family: var(--mono);
-  font-size: 14.5px;
+  font-size: 15px;
   min-height: 44px;
-}
-
-.text-input::placeholder {
-  color: #5b6d7c;
-}
-
-.text-input:focus-visible {
-  outline: 2px solid var(--accent-ochre);
-  outline-offset: 1px;
 }
 
 .send-btn {
-  border: 1px solid rgba(25, 14, 4, 0.78);
-  background-color: #a46726;
-  background-image:
-    url("/pbt-grain.svg"),
-    linear-gradient(180deg, #bd7b32 0%, #9b601f 68%, #7d4c17 100%);
-  background-size: 140px 140px, 100% 100%;
-  color: #fffbf2;
-  border-radius: 7px;
-  padding: 10px 18px;
-  font-family: var(--mono);
-  font-size: 12.5px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   min-height: 44px;
+  padding: 10px 18px;
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 3px 0 #4d2e0d,
-    0 4px 8px rgba(15, 20, 26, 0.28);
-  transition: transform 55ms ease, box-shadow 55ms ease;
-}
-
-.send-btn:active {
-  transform: translateY(2.5px);
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35), 0 0.5px 0 #4d2e0d;
 }
 
 .send-btn:disabled {
@@ -586,26 +285,20 @@ body {
   cursor: not-allowed;
 }
 
-/* Precision anodized aluminum dialogs */
+/* Shared dialog & theme picker layout */
 .sheet-dialog {
-  width: min(440px, calc(100vw - 28px));
-  max-height: 85dvh;
-  background-color: #1c2127;
-  background-image:
-    url("/pbt-grain.svg"),
-    linear-gradient(180deg, #242a31 0%, #181c21 100%);
-  background-size: 180px 180px, 100% 100%;
+  width: min(450px, calc(100vw - 28px));
+  max-height: 86dvh;
+  background: #1b2026;
   color: #eef3f7;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 16px;
   padding: 16px;
-  box-shadow:
-    0 28px 64px rgba(0, 0, 0, 0.65),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.65);
 }
 
 .sheet-dialog::backdrop {
-  background: rgba(15, 20, 26, 0.58);
+  background: rgba(8, 12, 16, 0.64);
   backdrop-filter: blur(5px);
 }
 
@@ -624,21 +317,62 @@ body {
   font-family: var(--mono);
   font-size: 13.5px;
   font-weight: 800;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #e8eef4;
+  color: #eef3f7;
 }
 
 .icon-close {
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: #2b3139;
-  color: #e8eef4;
-  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: #283039;
+  color: #eef3f7;
+  border-radius: 8px;
   width: 34px;
   height: 34px;
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
+}
+
+.theme-section {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.theme-section-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #9aa7b4;
+}
+
+.theme-picker {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.theme-chip {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #242b33;
+  color: #d6e0ea;
+  border-radius: 8px;
+  padding: 9px 4px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 100ms ease, border-color 100ms ease;
+}
+
+.theme-chip.is-active {
+  background: #2a5f94;
+  border-color: #7cc4fa;
+  color: #ffffff;
 }
 
 .menu-list {
@@ -650,33 +384,30 @@ body {
 .menu-item-btn {
   width: 100%;
   text-align: left;
-  border: 1px solid rgba(0, 0, 0, 0.55);
-  background: linear-gradient(180deg, #2e343c 0%, #242930 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #242a32;
   color: #eef3f7;
-  border-radius: 8px;
+  border-radius: 9px;
   padding: 11px 14px;
-  font-family: var(--mono);
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
   touch-action: manipulation;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 0 #101317;
 }
 
 .menu-item-btn:hover,
 .menu-item-btn:active {
-  background: linear-gradient(180deg, #373f49 0%, #2c323b 100%);
-  border-color: rgba(198, 124, 44, 0.55);
+  background: #303843;
 }
 
 .menu-item-btn.danger {
-  color: #f4a4a8;
+  color: #fda4af;
 }
 
 .menu-sep {
   border: 0;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
-  margin: 10px 0;
+  margin: 11px 0;
 }
 
 .dialog-copy {
@@ -688,7 +419,7 @@ body {
 
 .dialog-copy code {
   font-family: var(--mono);
-  background: var(--oled-bg);
+  background: #0c1013;
   color: #e9c27d;
   padding: 2px 6px;
   border-radius: 5px;
@@ -702,7 +433,7 @@ body {
 
 .pair-error {
   margin: 0;
-  color: #f4a4a8;
+  color: #fda4af;
   font-family: var(--mono);
   font-size: 12.5px;
 }
@@ -720,7 +451,6 @@ body {
   align-items: center;
   justify-content: center;
   background: #ffffff;
-  border: 2px solid rgba(255, 255, 255, 0.85);
   border-radius: 12px;
   padding: 14px;
   margin: 0 auto 14px;
@@ -755,6 +485,947 @@ body {
   line-height: 1.4;
 }
 
+.sheet-dialog .text-input {
+  background: #0d1115;
+  color: #eef3f7;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 9px;
+}
+
+.sheet-dialog .send-btn {
+  background: #1d5fd6;
+  border: 1px solid #4d88ff;
+  color: #ffffff;
+  border-radius: 9px;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   THEME 1: FLAT (Original Smooth Dark)
+   ========================================================================== */
+:root[data-theme="flat"] body {
+  background: #14161a;
+  color: #f3f5f8;
+}
+
+:root[data-theme="flat"] .topbar {
+  background: #1b1f27;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme="flat"] .status-text {
+  font-size: 13px;
+  color: rgba(243, 245, 248, 0.74);
+}
+
+:root[data-theme="flat"] .brand-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #f3f5f8;
+}
+
+:root[data-theme="flat"] .brand-sub {
+  font-weight: 500;
+  color: rgba(243, 245, 248, 0.6);
+  margin-left: 4px;
+}
+
+:root[data-theme="flat"] .top-btn {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #232730;
+  color: #f3f5f8;
+  border-radius: 10px;
+  padding: 8px 13px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+:root[data-theme="flat"] .top-btn:active {
+  background: #353b48;
+}
+
+:root[data-theme="flat"] .pad-btn {
+  padding: 0;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #262b36;
+  color: #f3f5f8;
+  transition: transform 80ms ease, filter 100ms ease;
+}
+
+:root[data-theme="flat"] .pad-btn:active,
+:root[data-theme="flat"] .pad-btn.is-busy {
+  transform: scale(0.975);
+  filter: brightness(1.12);
+}
+
+:root[data-theme="flat"] .cap-face {
+  padding: 16px 12px;
+  border-radius: 17px;
+}
+
+:root[data-theme="flat"] .cap-meta {
+  display: none;
+}
+
+:root[data-theme="flat"] .pad-voice {
+  background: #1d5fd6;
+  border-color: #4d88ff;
+  color: #ffffff;
+}
+
+:root[data-theme="flat"] .pad-approve {
+  background: #1f7a45;
+  border-color: #3db36c;
+  color: #ffffff;
+}
+
+:root[data-theme="flat"] .pad-stop {
+  background: #b02a37;
+  border-color: #e35d6a;
+  color: #ffffff;
+}
+
+:root[data-theme="flat"] .pad-clear {
+  background: #3a2e1f;
+  border-color: #d99b43;
+  color: #fff4e0;
+}
+
+:root[data-theme="flat"] .pad-sub {
+  opacity: 0.78;
+}
+
+:root[data-theme="flat"] .quick-btn {
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  background: #20242d;
+  color: #f3f5f8;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme="flat"] .quick-btn:active {
+  background: #303645;
+}
+
+:root[data-theme="flat"] .session-btn {
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  background: #1c2434;
+  color: #e6f0ff;
+  border: 1px solid rgba(96, 165, 250, 0.3);
+}
+
+:root[data-theme="flat"] .prompt-footer {
+  background: #1b1f27;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+:root[data-theme="flat"] .prompt-prefix {
+  display: none;
+}
+
+:root[data-theme="flat"] .text-input {
+  background: #111318;
+  color: #f3f5f8;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+}
+
+:root[data-theme="flat"] .send-btn {
+  background: #1d5fd6;
+  border: 1px solid #4d88ff;
+  color: #ffffff;
+  border-radius: 12px;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   THEME 2: LINE (Technical Schematic / Wireframe Line Art)
+   ========================================================================== */
+:root[data-theme="line"] body {
+  background-color: #0d1117;
+  background-image:
+    linear-gradient(to right, rgba(139, 148, 158, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(139, 148, 158, 0.07) 1px, transparent 1px);
+  background-size: 32px 32px;
+  color: #e6edf3;
+  font-family: var(--mono);
+}
+
+:root[data-theme="line"] .topbar {
+  background: rgba(13, 17, 23, 0.92);
+  border-bottom: 1.5px solid #30363d;
+}
+
+:root[data-theme="line"] .status-cluster {
+  border: 1px solid #30363d;
+  border-radius: 3px;
+  padding: 5px 9px;
+}
+
+:root[data-theme="line"] .status-text {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: #8b949e;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+:root[data-theme="line"] .brand-title {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #e6edf3;
+}
+
+:root[data-theme="line"] .brand-sub {
+  color: #58a6ff;
+  font-size: 10.5px;
+  margin-left: 6px;
+}
+
+:root[data-theme="line"] .top-btn {
+  border: 1.5px solid #30363d;
+  background: transparent;
+  color: #c9d1d9;
+  border-radius: 3px;
+  padding: 6px 11px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+:root[data-theme="line"] .top-btn:active {
+  background: #e6edf3;
+  color: #0d1117;
+  border-color: #e6edf3;
+}
+
+:root[data-theme="line"] .pad-btn {
+  --line-stroke: #6e7681;
+  --line-tint: rgba(139, 148, 158, 0.14);
+  padding: 0;
+  border-radius: 4px;
+  border: 1.5px solid var(--line-stroke);
+  background: rgba(13, 17, 23, 0.78);
+  color: #e6edf3;
+  transition: background 80ms ease, color 80ms ease;
+}
+
+:root[data-theme="line"] .pad-btn:active,
+:root[data-theme="line"] .pad-btn.is-busy {
+  background: var(--line-tint);
+  border-color: #ffffff;
+}
+
+:root[data-theme="line"] .cap-face {
+  padding: 22px 12px 16px;
+}
+
+:root[data-theme="line"] .cap-index {
+  color: var(--line-stroke);
+}
+
+:root[data-theme="line"] .cap-led {
+  width: 7px;
+  height: 7px;
+  border-radius: 1px;
+  background: transparent;
+  border: 1.5px solid var(--line-stroke);
+}
+
+:root[data-theme="line"] .pad-voice {
+  --line-stroke: #58a6ff;
+  --line-tint: rgba(88, 166, 255, 0.18);
+}
+
+:root[data-theme="line"] .pad-approve {
+  --line-stroke: #3fb950;
+  --line-tint: rgba(63, 185, 80, 0.18);
+}
+
+:root[data-theme="line"] .pad-stop {
+  --line-stroke: #f85149;
+  --line-tint: rgba(248, 81, 73, 0.2);
+}
+
+:root[data-theme="line"] .pad-clear {
+  --line-stroke: #d29922;
+  --line-tint: rgba(210, 153, 34, 0.2);
+}
+
+:root[data-theme="line"] .pad-canvas {
+  --line-stroke: #8b949e;
+  --line-tint: rgba(139, 148, 158, 0.16);
+}
+
+:root[data-theme="line"] .pad-title {
+  font-family: var(--mono);
+  font-size: clamp(15px, 2vw, 19px);
+  letter-spacing: 0.04em;
+}
+
+:root[data-theme="line"] .pad-sub {
+  font-family: var(--mono);
+  color: #8b949e;
+}
+
+:root[data-theme="line"] .quick-btn,
+:root[data-theme="line"] .session-btn {
+  background: transparent;
+  color: #c9d1d9;
+  border: 1.5px solid #30363d;
+  border-radius: 3px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+:root[data-theme="line"] .quick-btn:active,
+:root[data-theme="line"] .session-btn:active {
+  background: rgba(88, 166, 255, 0.16);
+  border-color: #58a6ff;
+}
+
+:root[data-theme="line"] .prompt-footer {
+  background: rgba(13, 17, 23, 0.92);
+  border-top: 1.5px solid #30363d;
+}
+
+:root[data-theme="line"] .prompt-prefix {
+  color: #58a6ff;
+}
+
+:root[data-theme="line"] .text-input {
+  background: transparent;
+  color: #e6edf3;
+  border: 1.5px solid #30363d;
+  border-radius: 3px;
+  font-family: var(--mono);
+}
+
+:root[data-theme="line"] .text-input:focus-visible {
+  outline: none;
+  border-color: #58a6ff;
+}
+
+:root[data-theme="line"] .send-btn {
+  background: transparent;
+  color: #58a6ff;
+  border: 1.5px solid #58a6ff;
+  border-radius: 3px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+:root[data-theme="line"] .send-btn:active {
+  background: #58a6ff;
+  color: #0d1117;
+}
+
+/* ==========================================================================
+   THEME 3: HARDWARE (6061-T6 Brushed Aluminum + Sculpted Matte PBT Keycaps)
+   ========================================================================== */
+:root[data-theme="hardware"] body {
+  background-color: var(--alu-mid);
+  background-image:
+    url("/alu-grain.svg"),
+    radial-gradient(120% 80% at 22% 0%, rgba(255, 255, 255, 0.42) 0%, transparent 56%),
+    linear-gradient(180deg, var(--alu-top) 0%, var(--alu-mid) 52%, var(--alu-bot) 100%);
+  background-size: 320px 320px, 100% 100%, 100% 100%;
+  color: var(--engraved);
+}
+
+:root[data-theme="hardware"] .topbar {
+  border-bottom: 1px solid var(--alu-seam-dark);
+  box-shadow: 0 1px 0 var(--alu-seam-light);
+}
+
+:root[data-theme="hardware"] .status-cluster {
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.06) 0%, transparent 45%),
+    var(--oled-bg);
+  border: 1px solid rgba(15, 20, 26, 0.85);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.9),
+    0 1px 0 rgba(255, 255, 255, 0.65);
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+
+:root[data-theme="hardware"] .status-text {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--oled-fg);
+}
+
+:root[data-theme="hardware"] .brand-title {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--engraved);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.62);
+}
+
+:root[data-theme="hardware"] .brand-sub {
+  font-weight: 700;
+  color: var(--engraved-muted);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  margin-left: 4px;
+  padding-left: 8px;
+  border-left: 1px solid rgba(45, 52, 59, 0.28);
+}
+
+:root[data-theme="hardware"] .top-btn {
+  border: 1px solid rgba(30, 36, 44, 0.34);
+  background:
+    url("/alu-grain.svg"),
+    linear-gradient(180deg, #dde2e7 0%, #c4cbd2 58%, #b3bbc3 100%);
+  background-size: 240px 240px, 100% 100%;
+  color: #20262c;
+  border-radius: 6px;
+  padding: 7px 11px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 2px 0 rgba(36, 43, 52, 0.36),
+    0 3px 6px rgba(15, 20, 26, 0.16);
+  transition: transform 60ms ease, box-shadow 60ms ease;
+}
+
+:root[data-theme="hardware"] .top-btn:active {
+  transform: translateY(1.5px);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.22), 0 0.5px 0 rgba(36, 43, 52, 0.36);
+}
+
+:root[data-theme="hardware"] .deck-body::before,
+:root[data-theme="hardware"] .deck-body::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, #3a4149 0 2.2px, transparent 2.5px),
+    radial-gradient(circle at 35% 30%, #eef2f5 0%, #99a2ac 60%, #5c656f 100%);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.38), 0 1px 0 rgba(255, 255, 255, 0.65);
+  pointer-events: none;
+}
+:root[data-theme="hardware"] .deck-body::before {
+  left: 9px;
+}
+:root[data-theme="hardware"] .deck-body::after {
+  right: 9px;
+}
+
+:root[data-theme="hardware"] .pad-grid {
+  padding: 12px;
+  border-radius: 14px;
+  background: #14181c;
+  border: 1px solid rgba(12, 16, 20, 0.85);
+  box-shadow:
+    inset 0 4px 12px rgba(0, 0, 0, 0.82),
+    inset 0 1px 0 rgba(0, 0, 0, 0.9),
+    0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+:root[data-theme="hardware"] .pad-btn {
+  --cap-skirt: var(--canvas-skirt);
+  --cap-side: var(--canvas-side);
+  --cap-face: var(--canvas-face);
+  --cap-led: var(--canvas-led);
+  padding: 5px 7px 11px;
+  border-radius: 11px;
+  border: 1px solid rgba(0, 0, 0, 0.72);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--cap-side) 115%, white 10%) 0%,
+    var(--cap-side) 58%,
+    var(--cap-skirt) 100%
+  );
+  color: #f1f5f9;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.45),
+    0 4px 0 rgba(6, 8, 10, 0.95),
+    0 8px 14px rgba(0, 0, 0, 0.52);
+  transition: transform 55ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 55ms ease;
+}
+
+:root[data-theme="hardware"] .pad-btn:active,
+:root[data-theme="hardware"] .pad-btn.is-busy {
+  transform: translateY(3.5px);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.52),
+    0 0.5px 0 rgba(6, 8, 10, 0.95),
+    0 2px 4px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme="hardware"] .cap-face {
+  padding: 22px 10px 14px;
+  border-radius: 7px;
+  background-color: var(--cap-face);
+  background-image:
+    url("/pbt-grain.svg"),
+    radial-gradient(
+      90% 85% at 50% 42%,
+      rgba(0, 0, 0, 0.14) 0%,
+      rgba(0, 0, 0, 0.02) 55%,
+      rgba(255, 255, 255, 0.1) 100%
+    ),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(0, 0, 0, 0.08) 100%);
+  background-size: 160px 160px, 100% 100%, 100% 100%;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.28),
+    0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme="hardware"] .cap-index {
+  color: rgba(255, 255, 255, 0.44);
+}
+
+:root[data-theme="hardware"] .cap-led {
+  background: radial-gradient(circle at 38% 35%, #ffffff 0%, var(--cap-led) 62%, rgba(0, 0, 0, 0.35) 100%);
+  box-shadow:
+    0 0 0 1.5px rgba(0, 0, 0, 0.45),
+    0 0 7px color-mix(in srgb, var(--cap-led) 80%, transparent);
+}
+
+:root[data-theme="hardware"] .pad-voice {
+  --cap-skirt: var(--voice-skirt);
+  --cap-side: var(--voice-side);
+  --cap-face: var(--voice-face);
+  --cap-led: var(--voice-led);
+}
+:root[data-theme="hardware"] .pad-approve {
+  --cap-skirt: var(--approve-skirt);
+  --cap-side: var(--approve-side);
+  --cap-face: var(--approve-face);
+  --cap-led: var(--approve-led);
+}
+:root[data-theme="hardware"] .pad-stop {
+  --cap-skirt: var(--stop-skirt);
+  --cap-side: var(--stop-side);
+  --cap-face: var(--stop-face);
+  --cap-led: var(--stop-led);
+}
+:root[data-theme="hardware"] .pad-clear {
+  --cap-skirt: var(--clear-skirt);
+  --cap-side: var(--clear-side);
+  --cap-face: var(--clear-face);
+  --cap-led: var(--clear-led);
+}
+
+:root[data-theme="hardware"] .pad-title {
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.4);
+}
+
+:root[data-theme="hardware"] .pad-sub {
+  font-family: var(--mono);
+  color: rgba(255, 255, 255, 0.66);
+}
+
+:root[data-theme="hardware"] .bar-row {
+  padding: 8px;
+  border-radius: 10px;
+  background: #171b20;
+  border: 1px solid rgba(12, 16, 20, 0.85);
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.78), 0 1px 0 rgba(255, 255, 255, 0.68);
+}
+
+:root[data-theme="hardware"] .quick-btn {
+  border-radius: 7px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  background-color: #2d3239;
+  background-image:
+    url("/pbt-grain.svg"),
+    linear-gradient(180deg, #383e46 0%, #2a2f36 68%, #21252b 100%);
+  background-size: 140px 140px, 100% 100%;
+  color: #e6ecf2;
+  border: 1px solid rgba(0, 0, 0, 0.7);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 3px 0 #0e1114;
+}
+
+:root[data-theme="hardware"] .quick-btn:active {
+  transform: translateY(2.5px);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45), 0 0.5px 0 #0e1114;
+}
+
+:root[data-theme="hardware"] .session-btn {
+  border-radius: 7px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  background: linear-gradient(180deg, #285685 0%, #1d3f63 100%);
+  border: 1px solid rgba(0, 0, 0, 0.7);
+  color: #eff6ff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 3px 0 #0c1b2c;
+}
+
+:root[data-theme="hardware"] .prompt-footer {
+  border-top: 1px solid var(--alu-seam-dark);
+  box-shadow: inset 0 1px 0 var(--alu-seam-light);
+}
+
+:root[data-theme="hardware"] .prompt-prefix {
+  color: var(--engraved);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+:root[data-theme="hardware"] .text-input {
+  background: var(--oled-bg);
+  color: var(--oled-fg);
+  border: 1px solid rgba(12, 16, 20, 0.88);
+  box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.68);
+  border-radius: 7px;
+  font-family: var(--mono);
+}
+
+:root[data-theme="hardware"] .send-btn {
+  border: 1px solid rgba(25, 14, 4, 0.78);
+  background-color: #a46726;
+  background-image:
+    url("/pbt-grain.svg"),
+    linear-gradient(180deg, #bd7b32 0%, #9b601f 68%, #7d4c17 100%);
+  background-size: 140px 140px, 100% 100%;
+  color: #fffbf2;
+  border-radius: 7px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 3px 0 #4d2e0d;
+}
+
+:root[data-theme="hardware"] .send-btn:active {
+  transform: translateY(2.5px);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35), 0 0.5px 0 #4d2e0d;
+}
+
+/* ==========================================================================
+   THEME 4: PEDALBOARD (Musician's Die-Cast Stompbox Pedalboard)
+   ========================================================================== */
+:root[data-theme="pedalboard"] body {
+  /* Black powder-coated Pedaltrain aluminum rail slats with Velcro loop texture */
+  background-color: #101114;
+  background-image:
+    url("/pbt-grain.svg"),
+    repeating-linear-gradient(
+      180deg,
+      #1b1d22 0px,
+      #1b1d22 62px,
+      #090a0c 62px,
+      #090a0c 78px
+    );
+  background-size: 160px 160px, 100% 100%;
+  color: #f3f1ea;
+}
+
+:root[data-theme="pedalboard"] .topbar {
+  background:
+    url("/alu-grain.svg"),
+    linear-gradient(180deg, #1f2126 0%, #141519 100%);
+  border-bottom: 2px solid #07080a;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+}
+
+:root[data-theme="pedalboard"] .status-cluster {
+  /* Vintage tuner display window */
+  background: #08090b;
+  border: 1px solid #353841;
+  border-radius: 5px;
+  padding: 6px 10px;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.95);
+}
+
+:root[data-theme="pedalboard"] .status-text {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #f5c969;
+  letter-spacing: 0.04em;
+}
+
+:root[data-theme="pedalboard"] .brand-title {
+  font-family: var(--mono);
+  font-size: 13.5px;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #ece6d8;
+}
+
+:root[data-theme="pedalboard"] .brand-sub {
+  color: #d9a043;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  margin-left: 6px;
+}
+
+:root[data-theme="pedalboard"] .top-btn {
+  border: 1px solid #484c56;
+  background: linear-gradient(180deg, #2d3038 0%, #1b1d23 100%);
+  color: #ece6d8;
+  border-radius: 5px;
+  padding: 7px 11px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 2px 0 #090a0c;
+}
+
+:root[data-theme="pedalboard"] .top-btn:active {
+  transform: translateY(1.5px);
+}
+
+:root[data-theme="pedalboard"] .pad-grid {
+  gap: 16px;
+  padding: 4px 2px;
+}
+
+/* Die-cast Hammond aluminum stompbox enclosure */
+:root[data-theme="pedalboard"] .pad-btn {
+  --stomp-body: #23262c;
+  --stomp-dark: #131519;
+  --stomp-led: #f59e0b;
+  --stomp-ink: #f4efe4;
+  padding: 0;
+  border-radius: 12px;
+  border: 2px solid rgba(0, 0, 0, 0.82);
+  background-color: var(--stomp-body);
+  background-image:
+    url("/pbt-grain.svg"),
+    linear-gradient(165deg, rgba(255, 255, 255, 0.16) 0%, transparent 38%, rgba(0, 0, 0, 0.28) 100%);
+  background-size: 150px 150px, 100% 100%;
+  color: var(--stomp-ink);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.4),
+    0 7px 0 var(--stomp-dark),
+    0 14px 22px rgba(0, 0, 0, 0.72);
+  transition: transform 60ms ease, box-shadow 60ms ease;
+}
+
+:root[data-theme="pedalboard"] .pad-btn:active,
+:root[data-theme="pedalboard"] .pad-btn.is-busy {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.18),
+    0 5px 0 var(--stomp-dark),
+    0 9px 14px rgba(0, 0, 0, 0.65);
+}
+
+/* Boutique stompbox pedal colorways */
+:root[data-theme="pedalboard"] .pad-voice {
+  --stomp-body: #1f4f8c;
+  --stomp-dark: #0f294a;
+  --stomp-led: #60d5ff;
+}
+
+:root[data-theme="pedalboard"] .pad-approve {
+  --stomp-body: #1f6b43;
+  --stomp-dark: #0e3822;
+  --stomp-led: #4ade80;
+}
+
+:root[data-theme="pedalboard"] .pad-stop {
+  --stomp-body: #a82429;
+  --stomp-dark: #541013;
+  --stomp-led: #ff6b72;
+}
+
+:root[data-theme="pedalboard"] .pad-clear {
+  --stomp-body: #c4761c;
+  --stomp-dark: #633a0b;
+  --stomp-led: #fde047;
+}
+
+:root[data-theme="pedalboard"] .pad-canvas {
+  --stomp-body: #25282f;
+  --stomp-dark: #111317;
+  --stomp-led: #f5b952;
+}
+
+:root[data-theme="pedalboard"] .cap-face {
+  padding: 24px 12px 14px;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+:root[data-theme="pedalboard"] .cap-meta {
+  top: 9px;
+  left: 11px;
+  right: 11px;
+}
+
+:root[data-theme="pedalboard"] .cap-index {
+  color: rgba(244, 239, 228, 0.6);
+  letter-spacing: 0.14em;
+}
+
+/* Chrome-bezel stompbox jewel LED */
+:root[data-theme="pedalboard"] .cap-led {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 32%, #ffffff 0%, var(--stomp-led) 52%, rgba(0, 0, 0, 0.45) 100%);
+  border: 2px solid #cfd4dc;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.7),
+    0 0 10px var(--stomp-led);
+}
+
+:root[data-theme="pedalboard"] .pad-title {
+  font-family: var(--mono);
+  font-size: clamp(14px, 2vw, 18px);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+:root[data-theme="pedalboard"] .pad-sub {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: rgba(244, 239, 228, 0.72);
+}
+
+/* Realistic machined chrome 3PDT circular stomp footswitch + hex washer */
+:root[data-theme="pedalboard"] .stomp-switch {
+  display: block;
+  position: relative;
+  width: 44px;
+  height: 44px;
+  margin-top: 4px;
+  border-radius: 50%;
+  /* Outer hex-nut washer collar */
+  background:
+    radial-gradient(circle at 38% 32%, #ffffff 0%, #d4dbe3 34%, #8d96a1 68%, #4d545e 100%);
+  border: 3px solid #2b3038;
+  box-shadow:
+    0 0 0 3px #a7b0ba,
+    0 0 0 5px rgba(0, 0, 0, 0.68),
+    0 6px 10px rgba(0, 0, 0, 0.65),
+    inset 0 2px 3px rgba(255, 255, 255, 0.9),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.5);
+  transition: transform 55ms ease, box-shadow 55ms ease;
+}
+
+:root[data-theme="pedalboard"] .stomp-switch::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f8fafc 0%, #c4ccd4 55%, #7b8490 100%);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.9), 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme="pedalboard"] .pad-btn:active .stomp-switch,
+:root[data-theme="pedalboard"] .pad-btn.is-busy .stomp-switch {
+  transform: scale(0.92) translateY(2px);
+  box-shadow:
+    0 0 0 3px #9ca5b0,
+    0 0 0 5px rgba(0, 0, 0, 0.72),
+    0 2px 4px rgba(0, 0, 0, 0.65),
+    inset 0 3px 6px rgba(0, 0, 0, 0.55);
+}
+
+/* Lower MIDI-loop switcher rail */
+:root[data-theme="pedalboard"] .bar-row {
+  padding: 9px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #1f2228 0%, #14161a 100%);
+  border: 1.5px solid #08090b;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 12px rgba(0, 0, 0, 0.65);
+}
+
+:root[data-theme="pedalboard"] .quick-btn,
+:root[data-theme="pedalboard"] .session-btn {
+  border-radius: 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #323640 0%, #1e2128 100%);
+  color: #f0ebe0;
+  border: 1.5px solid #0a0b0e;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 3px 0 #090a0d;
+}
+
+:root[data-theme="pedalboard"] .quick-btn:active,
+:root[data-theme="pedalboard"] .session-btn:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5), 0 1px 0 #090a0d;
+}
+
+:root[data-theme="pedalboard"] .prompt-footer {
+  background: linear-gradient(180deg, #1b1d22 0%, #121317 100%);
+  border-top: 2px solid #07080a;
+}
+
+:root[data-theme="pedalboard"] .prompt-prefix {
+  color: #d9a043;
+}
+
+:root[data-theme="pedalboard"] .text-input {
+  background: #08090b;
+  color: #f5c969;
+  border: 1.5px solid #353841;
+  border-radius: 6px;
+  font-family: var(--mono);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.9);
+}
+
+:root[data-theme="pedalboard"] .send-btn {
+  background: linear-gradient(180deg, #d89632 0%, #a86b15 100%);
+  border: 1.5px solid #08090b;
+  color: #161108;
+  border-radius: 6px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 3px 0 #4f3108;
+}
+
+:root[data-theme="pedalboard"] .send-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #4f3108;
+}
+
+/* ==========================================================================
+   Responsive Breakpoints (Phones / Narrow Portrait)
+   ========================================================================== */
 @media (max-width: 560px) {
   .topbar {
     grid-template-columns: 1fr auto;
@@ -770,12 +1441,18 @@ body {
   .pad-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
-    padding: 9px;
   }
   .bar-row {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .prompt-footer {
     padding: 8px 10px 12px;
+  }
+  .theme-picker {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  :root[data-theme="pedalboard"] .stomp-switch {
+    width: 36px;
+    height: 36px;
   }
 }

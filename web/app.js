@@ -2,7 +2,21 @@
   "use strict";
 
   const TOKEN_KEY = "bench_deck_token";
+  const THEME_KEY = "bench_deck_theme";
   const VALID_STYLES = new Set(["voice", "approve", "stop", "canvas", "clear"]);
+  const THEME_ORDER = ["flat", "line", "hardware", "pedalboard"];
+  const THEME_LABELS = {
+    flat: "Flat",
+    line: "Line",
+    hardware: "Hardware",
+    pedalboard: "Pedalboard",
+  };
+  const THEME_COLORS = {
+    flat: "#14161a",
+    line: "#0d1117",
+    hardware: "#bfc6cd",
+    pedalboard: "#121316",
+  };
 
   const els = {
     connDot: document.getElementById("conn-dot"),
@@ -10,6 +24,8 @@
     padGrid: document.getElementById("pad-grid"),
     sessionBar: document.getElementById("session-bar"),
     quickBar: document.getElementById("quick-bar"),
+    themeCycleBtn: document.getElementById("theme-cycle-btn"),
+    themePicker: document.getElementById("theme-picker"),
     menuBtn: document.getElementById("menu-btn"),
     menuDialog: document.getElementById("menu-dialog"),
     menuList: document.getElementById("menu-list"),
@@ -32,6 +48,41 @@
 
   let eventSource = null;
   let agyConnected = false;
+  let activeTheme = "hardware";
+
+  function getSavedTheme() {
+    try {
+      const saved = localStorage.getItem(THEME_KEY) || "";
+      return THEME_ORDER.includes(saved) ? saved : "";
+    } catch {
+      return "";
+    }
+  }
+
+  function applyTheme(theme, persist = true) {
+    const next = THEME_ORDER.includes(theme) ? theme : "hardware";
+    activeTheme = next;
+    document.documentElement.dataset.theme = next;
+    if (els.themeCycleBtn) {
+      els.themeCycleBtn.textContent = THEME_LABELS[next] || next;
+    }
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme && THEME_COLORS[next]) {
+      metaTheme.setAttribute("content", THEME_COLORS[next]);
+    }
+    document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
+      const isSelected = btn.dataset.themeChoice === next;
+      btn.classList.toggle("is-active", isSelected);
+      btn.setAttribute("aria-pressed", String(isSelected));
+    });
+    if (persist) {
+      try {
+        localStorage.setItem(THEME_KEY, next);
+      } catch {
+        // Ignore storage errors
+      }
+    }
+  }
 
   function setStatus(msg) {
     els.statusText.textContent = String(msg).slice(0, 72);
@@ -131,6 +182,9 @@
       return false;
     }
     const manifest = await res.json();
+    if (!getSavedTheme() && manifest.theme && THEME_ORDER.includes(manifest.theme)) {
+      applyTheme(manifest.theme, false);
+    }
     agyConnected = Boolean(manifest.agy_connected);
     setConnState(agyConnected ? "online" : "warn");
     renderManifest(manifest);
@@ -182,6 +236,12 @@
         sub.textContent = item.subtitle;
         cap.appendChild(sub);
       }
+
+      const stomp = document.createElement("span");
+      stomp.className = "stomp-switch";
+      stomp.setAttribute("aria-hidden", "true");
+      cap.appendChild(stomp);
+
       btn.appendChild(cap);
       els.padGrid.appendChild(btn);
     });
@@ -345,6 +405,25 @@
     }
   }
 
+  if (els.themeCycleBtn) {
+    els.themeCycleBtn.addEventListener("click", () => {
+      const idx = THEME_ORDER.indexOf(activeTheme);
+      const next = THEME_ORDER[(idx + 1) % THEME_ORDER.length];
+      applyTheme(next, true);
+      setStatus(`Style: ${THEME_LABELS[next]}`);
+    });
+  }
+
+  document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const choice = btn.dataset.themeChoice;
+      if (choice) {
+        applyTheme(choice, true);
+        setStatus(`Style: ${THEME_LABELS[choice]}`);
+      }
+    });
+  });
+
   els.qrBtn.addEventListener("click", openQrDialog);
 
   els.qrDialog.addEventListener("click", (ev) => {
@@ -464,12 +543,19 @@
   });
 
   async function bootstrap() {
+    const params = new URLSearchParams(window.location.search);
+    const themeParam = (params.get("theme") || "").trim().toLowerCase();
+    if (THEME_ORDER.includes(themeParam)) {
+      applyTheme(themeParam, true);
+    } else {
+      applyTheme(getSavedTheme() || "hardware", false);
+    }
+
     if ("serviceWorker" in navigator && window.isSecureContext) {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
 
     const wantQr = window.location.hash === "#qr";
-    const params = new URLSearchParams(window.location.search);
     const pairParam = params.get("pair");
     if (pairParam) {
       window.history.replaceState({}, "", window.location.pathname);

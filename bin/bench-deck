@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Touch-friendly GTK4 + Libadwaita software macropad for the Surface Go 3 electronics bench."""
-import os
+"""Touch-friendly GTK4 + Libadwaita software macropad for the Linux electronics bench."""
 import sys
 import threading
 from pathlib import Path
@@ -14,138 +13,109 @@ LIB_DIR = Path(__file__).resolve().parent.parent / "lib"
 if str(LIB_DIR) not in sys.path:
     sys.path.insert(0, str(LIB_DIR))
 
-from bench_actions import execute_action, get_config_path, load_config  # noqa: E402
+from bench_actions import (  # noqa: E402
+    DEFAULT_THEME,
+    VALID_THEMES,
+    execute_action,
+    get_config_dir,
+    get_config_path,
+    load_config,
+)
 
 CONFIG_PATH = get_config_path()
+THEME_PREF_PATH = get_config_dir() / "theme"
+THEME_LABELS = {
+    "flat": "Flat",
+    "line": "Line",
+    "hardware": "Hardware",
+    "pedalboard": "Pedalboard",
+}
 
-CSS = b"""
-window {
-  background-image: linear-gradient(180deg, #cfd4d9, #bec4cb 52%, #adb4bc);
+THEMES: dict[str, bytes] = {
+    "flat": b"""
+window { background-color: #14161a; }
+headerbar { background-color: #1b1f27; border-bottom: 1px solid rgba(255,255,255,0.10); }
+.pad-btn { border-radius: 18px; padding: 16px 12px; border: 1px solid rgba(255,255,255,0.10); background: #262b36; color: #f3f5f8; }
+.pad-btn:active { background: #353b48; }
+.pad-voice { background: #1d5fd6; border-color: #4d88ff; color: #ffffff; }
+.pad-voice:active { background: #1549ab; }
+.pad-approve { background: #1f7a45; border-color: #3db36c; color: #ffffff; }
+.pad-approve:active { background: #175c34; }
+.pad-stop { background: #b02a37; border-color: #e35d6a; color: #ffffff; }
+.pad-stop:active { background: #871f29; }
+.pad-clear { background: #3a2e1f; border-color: #d99b43; color: #fff4e0; }
+.pad-clear:active { background: #4f3d26; }
+.pad-title { font-size: 20px; font-weight: 700; }
+.pad-sub { font-size: 12px; opacity: 0.78; }
+.quick-btn { border-radius: 12px; padding: 10px 14px; font-size: 14px; font-weight: 600; background: #20242d; border: 1px solid rgba(255,255,255,0.10); }
+.session-btn { border-radius: 12px; padding: 10px 14px; font-size: 14px; font-weight: 700; background: #1c2434; border: 1px solid rgba(96,165,250,0.28); color: #e6f0ff; }
+.menu-item-btn { border-radius: 10px; padding: 10px 14px; font-size: 14px; font-weight: 600; background: transparent; }
+.menu-item-btn:hover, .menu-item-btn:active { background: rgba(255,255,255,0.10); }
+.theme-chip { border-radius: 8px; padding: 6px 10px; font-family: monospace; font-size: 12px; font-weight: 700; }
+.theme-chip.active-theme { background: #1d5fd6; color: #ffffff; }
+.status-label { font-size: 13px; opacity: 0.80; }
+""",
+    "line": b"""
+window { background-color: #0d1117; color: #e6edf3; }
+headerbar { background-color: #0d1117; border-bottom: 1px solid #30363d; }
+.pad-btn { border-radius: 4px; padding: 16px 12px; border: 2px solid #6e7681; background: #0d1117; color: #e6edf3; }
+.pad-btn:active { background: rgba(139,148,158,0.18); border-color: #ffffff; }
+.pad-voice { border-color: #58a6ff; }
+.pad-voice:active { background: rgba(88,166,255,0.20); }
+.pad-approve { border-color: #3fb950; }
+.pad-approve:active { background: rgba(63,185,80,0.20); }
+.pad-stop { border-color: #f85149; }
+.pad-stop:active { background: rgba(248,81,73,0.22); }
+.pad-clear { border-color: #d29922; }
+.pad-clear:active { background: rgba(210,153,34,0.22); }
+.pad-title { font-family: monospace; font-size: 18px; font-weight: 700; }
+.pad-sub { font-family: monospace; font-size: 11.5px; color: #8b949e; }
+.quick-btn, .session-btn { border-radius: 3px; padding: 10px 12px; font-family: monospace; font-size: 12.5px; font-weight: 600; background: #0d1117; color: #c9d1d9; border: 1px solid #30363d; }
+.quick-btn:active, .session-btn:active { border-color: #58a6ff; background: rgba(88,166,255,0.16); }
+.menu-item-btn { border-radius: 4px; padding: 10px 14px; font-family: monospace; font-size: 13px; background: transparent; }
+.menu-item-btn:hover { background: rgba(88,166,255,0.14); }
+.theme-chip { border-radius: 3px; padding: 6px 10px; font-family: monospace; font-size: 12px; font-weight: 700; border: 1px solid #30363d; }
+.theme-chip.active-theme { border-color: #58a6ff; color: #58a6ff; }
+.status-label { font-family: monospace; font-size: 11.5px; color: #8b949e; border: 1px solid #30363d; border-radius: 3px; padding: 4px 8px; }
+""",
+    "hardware": b"""
+window { background-image: linear-gradient(180deg, #cfd4d9, #bec4cb 52%, #adb4bc); }
+headerbar { background-image: linear-gradient(180deg, #cfd4d9, #c1c7ce); border-bottom: 1px solid rgba(24,30,36,0.28); color: #262c33; }
+.pad-btn { border-radius: 10px; padding: 16px 12px; border: 1px solid rgba(0,0,0,0.72); background-image: linear-gradient(180deg, #353b42, #2a2f36 68%, #20242a); color: #f1f5f9; margin-bottom: 5px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.20), 0 5px 0 #13161a; }
+.pad-btn:active { background-image: linear-gradient(180deg, #2b3036, #20242a); box-shadow: inset 0 2px 4px rgba(0,0,0,0.45), 0 1px 0 #13161a; }
+.pad-voice { background-image: linear-gradient(180deg, #285b8e, #1f4973 68%, #163656); color: #ffffff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.24), 0 5px 0 #0e2338; }
+.pad-approve { background-image: linear-gradient(180deg, #266945, #1e5437 68%, #153e28); color: #ffffff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.24), 0 5px 0 #0d291a; }
+.pad-stop { background-image: linear-gradient(180deg, #a63236, #87262a 68%, #681c1f); color: #ffffff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 5px 0 #421113; }
+.pad-clear { background-image: linear-gradient(180deg, #b57229, #945b1e 68%, #734615); color: #fffbf2; box-shadow: inset 0 1px 0 rgba(255,255,255,0.24), 0 5px 0 #4a2c0c; }
+.pad-title { font-size: 20px; font-weight: 700; }
+.pad-sub { font-family: monospace; font-size: 11.5px; opacity: 0.72; }
+.quick-btn { border-radius: 7px; padding: 10px 12px; font-family: monospace; font-size: 12.5px; font-weight: 700; color: #e6ecf2; background-image: linear-gradient(180deg, #383e46, #2a2f36 68%, #21252b); border: 1px solid rgba(0,0,0,0.72); margin-bottom: 3px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 3px 0 #0e1114; }
+.session-btn { border-radius: 7px; padding: 10px 12px; font-family: monospace; font-size: 12.5px; font-weight: 700; background-image: linear-gradient(180deg, #285685, #1d3f63); border: 1px solid rgba(0,0,0,0.72); color: #eff6ff; box-shadow: 0 3px 0 #0c1b2c; }
+.menu-item-btn { border-radius: 8px; padding: 10px 14px; font-family: monospace; font-size: 13px; font-weight: 600; background: transparent; }
+.menu-item-btn:hover { background: rgba(198,124,44,0.18); }
+.theme-chip { border-radius: 6px; padding: 6px 10px; font-family: monospace; font-size: 12px; font-weight: 700; }
+.theme-chip.active-theme { background: #a46726; color: #ffffff; }
+.status-label { font-family: monospace; font-size: 11.5px; font-weight: 600; color: #cbe9df; background-color: #0c1013; border: 1px solid rgba(15,20,26,0.85); border-radius: 6px; padding: 4px 10px; }
+""",
+    "pedalboard": b"""
+window { background-color: #101114; }
+headerbar { background-image: linear-gradient(180deg, #1f2126, #141519); border-bottom: 2px solid #07080a; color: #ece6d8; }
+.pad-btn { border-radius: 12px; padding: 16px 12px; border: 2px solid #08090b; background-image: linear-gradient(165deg, #2c3038, #20232a 65%, #17191f); color: #f4efe4; margin-bottom: 6px; box-shadow: inset 0 2px 0 rgba(255,255,255,0.22), 0 6px 0 #0e1014; }
+.pad-btn:active { box-shadow: inset 0 2px 4px rgba(0,0,0,0.5), 0 2px 0 #0e1014; }
+.pad-voice { background-image: linear-gradient(165deg, #2760a8, #1f4f8c 65%, #163966); box-shadow: inset 0 2px 0 rgba(255,255,255,0.24), 0 6px 0 #0f294a; }
+.pad-approve { background-image: linear-gradient(165deg, #268252, #1f6b43 65%, #164f31); box-shadow: inset 0 2px 0 rgba(255,255,255,0.24), 0 6px 0 #0e3822; }
+.pad-stop { background-image: linear-gradient(165deg, #c22b31, #a82429 65%, #7c191d); box-shadow: inset 0 2px 0 rgba(255,255,255,0.24), 0 6px 0 #541013; }
+.pad-clear { background-image: linear-gradient(165deg, #d98724, #c4761c 65%, #945813); box-shadow: inset 0 2px 0 rgba(255,255,255,0.26), 0 6px 0 #633a0b; }
+.pad-title { font-family: monospace; font-size: 18px; font-weight: 800; }
+.pad-sub { font-family: monospace; font-size: 11px; opacity: 0.76; }
+.quick-btn, .session-btn { border-radius: 6px; padding: 10px 12px; font-family: monospace; font-size: 12px; font-weight: 800; background-image: linear-gradient(180deg, #323640, #1e2128); color: #f0ebe0; border: 1px solid #0a0b0e; box-shadow: 0 3px 0 #090a0d; }
+.menu-item-btn { border-radius: 7px; padding: 10px 14px; font-family: monospace; font-size: 13px; font-weight: 600; background: transparent; }
+.menu-item-btn:hover { background: rgba(217,160,67,0.18); }
+.theme-chip { border-radius: 6px; padding: 6px 10px; font-family: monospace; font-size: 12px; font-weight: 800; }
+.theme-chip.active-theme { background: #c4761c; color: #161108; }
+.status-label { font-family: monospace; font-size: 11.5px; font-weight: 700; color: #f5c969; background-color: #08090b; border: 1px solid #353841; border-radius: 5px; padding: 4px 10px; }
+""",
 }
-headerbar {
-  background-image: linear-gradient(180deg, #cfd4d9, #c1c7ce);
-  border-bottom: 1px solid rgba(24,30,36,0.28);
-  color: #262c33;
-}
-.pad-btn {
-  border-radius: 10px;
-  padding: 16px 12px;
-  border: 1px solid rgba(0,0,0,0.72);
-  background-image: linear-gradient(180deg, #353b42, #2a2f36 68%, #20242a);
-  color: #f1f5f9;
-  margin-bottom: 5px;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.20), 0 5px 0 #13161a;
-  transition: background 70ms ease;
-}
-.pad-btn:active {
-  background-image: linear-gradient(180deg, #2b3036, #20242a);
-  box-shadow: inset 0 2px 4px rgba(0,0,0,0.45), 0 1px 0 #13161a;
-}
-.pad-voice {
-  background-image: linear-gradient(180deg, #285b8e, #1f4973 68%, #163656);
-  border-color: rgba(0,0,0,0.72);
-  color: #ffffff;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.24), 0 5px 0 #0e2338;
-}
-.pad-voice:active {
-  background-image: linear-gradient(180deg, #1d4770, #13304d);
-  box-shadow: inset 0 2px 4px rgba(0,0,0,0.45), 0 1px 0 #0e2338;
-}
-.pad-approve {
-  background-image: linear-gradient(180deg, #266945, #1e5437 68%, #153e28);
-  border-color: rgba(0,0,0,0.72);
-  color: #ffffff;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.24), 0 5px 0 #0d291a;
-}
-.pad-approve:active {
-  background-image: linear-gradient(180deg, #1b4f33, #123623);
-  box-shadow: inset 0 2px 4px rgba(0,0,0,0.45), 0 1px 0 #0d291a;
-}
-.pad-stop {
-  background-image: linear-gradient(180deg, #a63236, #87262a 68%, #681c1f);
-  border-color: rgba(0,0,0,0.74);
-  color: #ffffff;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 5px 0 #421113;
-}
-.pad-stop:active {
-  background-image: linear-gradient(180deg, #87262a, #5c181b);
-  box-shadow: inset 0 2px 4px rgba(0,0,0,0.45), 0 1px 0 #421113;
-}
-.pad-canvas {
-  background-image: linear-gradient(180deg, #353b42, #2a2f36 68%, #20242a);
-  border-color: rgba(0,0,0,0.72);
-}
-.pad-clear {
-  background-image: linear-gradient(180deg, #b57229, #945b1e 68%, #734615);
-  border-color: rgba(0,0,0,0.72);
-  color: #fffbf2;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.24), 0 5px 0 #4a2c0c;
-}
-.pad-clear:active {
-  background-image: linear-gradient(180deg, #945b1e, #663d12);
-  box-shadow: inset 0 2px 4px rgba(0,0,0,0.45), 0 1px 0 #4a2c0c;
-}
-.pad-title {
-  font-size: 20px;
-  font-weight: 700;
-}
-.pad-sub {
-  font-family: monospace;
-  font-size: 11.5px;
-  opacity: 0.72;
-}
-.quick-btn {
-  border-radius: 7px;
-  padding: 10px 12px;
-  font-family: monospace;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: #e6ecf2;
-  background-image: linear-gradient(180deg, #383e46, #2a2f36 68%, #21252b);
-  border: 1px solid rgba(0,0,0,0.72);
-  margin-bottom: 3px;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 3px 0 #0e1114;
-}
-.quick-btn:active {
-  box-shadow: inset 0 1px 3px rgba(0,0,0,0.45), 0 1px 0 #0e1114;
-}
-.session-btn {
-  border-radius: 7px;
-  padding: 10px 12px;
-  font-family: monospace;
-  font-size: 12.5px;
-  font-weight: 700;
-  background-image: linear-gradient(180deg, #285685, #1d3f63);
-  border: 1px solid rgba(0,0,0,0.72);
-  color: #eff6ff;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.20), 0 3px 0 #0c1b2c;
-}
-.session-btn:active {
-  background-image: linear-gradient(180deg, #1d3f63, #152e4a);
-}
-.menu-item-btn {
-  border-radius: 8px;
-  padding: 10px 14px;
-  font-family: monospace;
-  font-size: 13px;
-  font-weight: 600;
-  background: transparent;
-}
-.menu-item-btn:hover,
-.menu-item-btn:active {
-  background: rgba(198,124,44,0.18);
-}
-.status-label {
-  font-family: monospace;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: #cbe9df;
-  background-color: #0c1013;
-  border: 1px solid rgba(15,20,26,0.85);
-  border-radius: 6px;
-  padding: 4px 10px;
-}
-"""
 
 
 class BenchDeckApp(Adw.Application):
@@ -158,17 +128,49 @@ class BenchDeckApp(Adw.Application):
         self.menu_box = None
         self.menu_popover = None
         self.status_label = None
+        self.theme_cycle_btn = None
+        self.css_provider = None
+        self.active_theme = DEFAULT_THEME
         self.monitors = []
         self.reload_source = None
+
+    def _read_saved_theme(self) -> str:
+        try:
+            saved = THEME_PREF_PATH.read_text(encoding="utf-8").strip().lower()
+            if saved in THEMES:
+                return saved
+        except OSError:
+            pass
+        return ""
+
+    def apply_theme(self, theme: str, persist: bool = True) -> None:
+        chosen = theme if theme in THEMES else DEFAULT_THEME
+        self.active_theme = chosen
+        if self.css_provider is not None:
+            self.css_provider.load_from_data(THEMES[chosen])
+        if self.theme_cycle_btn is not None:
+            self.theme_cycle_btn.set_label(THEME_LABELS[chosen])
+        if persist:
+            try:
+                THEME_PREF_PATH.parent.mkdir(parents=True, exist_ok=True)
+                THEME_PREF_PATH.write_text(chosen + "\n", encoding="utf-8")
+            except OSError:
+                pass
+
+    def cycle_theme(self, *_args) -> None:
+        idx = VALID_THEMES.index(self.active_theme) if self.active_theme in VALID_THEMES else 0
+        nxt = VALID_THEMES[(idx + 1) % len(VALID_THEMES)]
+        self.apply_theme(nxt, persist=True)
+        self.load_buttons()
+        self.set_status(f"Style: {THEME_LABELS[nxt]}")
 
     def do_activate(self):
         style_mgr = Adw.StyleManager.get_default()
         style_mgr.set_color_scheme(Adw.ColorScheme.FORCE_DARK)
 
-        provider = Gtk.CssProvider()
-        provider.load_from_data(CSS)
+        self.css_provider = Gtk.CssProvider()
         Gtk.StyleContext.add_provider_for_display(
-            Gdk.Display.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+            Gdk.Display.get_default(), self.css_provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
         )
 
         if self.win is None:
@@ -180,7 +182,7 @@ class BenchDeckApp(Adw.Application):
             root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
 
             header = Adw.HeaderBar()
-            title_lbl = Gtk.Label(label="BENCH DECK  //  LAB CONTROL")
+            title_lbl = Gtk.Label(label="BENCH DECK  //  MK·I")
             title_lbl.add_css_class("heading")
             header.set_title_widget(title_lbl)
 
@@ -200,6 +202,11 @@ class BenchDeckApp(Adw.Application):
             menu_btn.set_label("☰ Menu")
             menu_btn.set_popover(self.menu_popover)
             header.pack_end(menu_btn)
+
+            self.theme_cycle_btn = Gtk.Button(label=THEME_LABELS[self.active_theme])
+            self.theme_cycle_btn.connect("clicked", self.cycle_theme)
+            header.pack_end(self.theme_cycle_btn)
+
             root.append(header)
 
             body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
@@ -227,6 +234,8 @@ class BenchDeckApp(Adw.Application):
             root.append(body)
             self.win.set_content(root)
 
+            saved_theme = self._read_saved_theme()
+            self.apply_theme(saved_theme or DEFAULT_THEME, persist=False)
             self.load_buttons()
             self.setup_file_monitor()
 
@@ -294,6 +303,9 @@ class BenchDeckApp(Adw.Application):
             self.set_status(f"Config error: {e}")
             return
 
+        if not self._read_saved_theme() and cfg.get("theme") in THEMES:
+            self.apply_theme(cfg["theme"], persist=False)
+
         cols = max(1, int(cfg.get("columns", 3)))
         buttons = cfg.get("buttons", [])
         for idx, b in enumerate(buttons):
@@ -335,6 +347,24 @@ class BenchDeckApp(Adw.Application):
             label = qb.get("label", "Quick")
             btn.connect("clicked", lambda _w, a=qb, l=label: self.run_action(a, l))
             self.quick_box.append(btn)
+
+        # Theme switcher row inside Menu
+        theme_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        theme_row.set_homogeneous(True)
+        for t_id in VALID_THEMES:
+            t_btn = Gtk.Button(label=THEME_LABELS[t_id])
+            t_btn.add_css_class("theme-chip")
+            if t_id == self.active_theme:
+                t_btn.add_css_class("active-theme")
+            def on_theme_click(_w, chosen=t_id):
+                self.menu_popover.popdown()
+                self.apply_theme(chosen, persist=True)
+                self.load_buttons()
+                self.set_status(f"Style: {THEME_LABELS[chosen]}")
+            t_btn.connect("clicked", on_theme_click)
+            theme_row.append(t_btn)
+        self.menu_box.append(theme_row)
+        self.menu_box.append(Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL))
 
         for item in cfg.get("menu", []):
             btn = Gtk.Button(label=item.get("label", "?"))
