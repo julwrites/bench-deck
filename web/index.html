@@ -21,7 +21,10 @@
         <span id="status-text" class="status-text" role="status" aria-live="polite">Connecting…</span>
       </div>
       <h1 class="brand-title">Bench Deck <span class="brand-sub">Remote</span></h1>
-      <button id="menu-btn" type="button" class="top-btn" aria-haspopup="dialog" aria-controls="menu-dialog">☰ Menu</button>
+      <div class="top-actions">
+        <button id="qr-btn" type="button" class="top-btn" aria-haspopup="dialog" aria-controls="qr-dialog">📱 Pair</button>
+        <button id="menu-btn" type="button" class="top-btn" aria-haspopup="dialog" aria-controls="menu-dialog">☰ Menu</button>
+      </div>
     </header>
 
     <main class="deck-body">
@@ -55,9 +58,29 @@
     <div id="menu-list" class="menu-list"></div>
     <hr class="menu-sep">
     <div class="menu-list">
+      <button id="menu-qr-btn" type="button" class="menu-item-btn">📱 Pair Phone / Tablet (QR)</button>
       <button id="reload-btn" type="button" class="menu-item-btn">↻ Reload Config</button>
       <button id="unpair-btn" type="button" class="menu-item-btn danger">🔒 Unpair This Device</button>
     </div>
+  </dialog>
+
+  <dialog id="qr-dialog" class="sheet-dialog qr-dialog" aria-labelledby="qr-title">
+    <div class="dialog-header">
+      <h2 id="qr-title">Pair Phone / Tablet</h2>
+      <button type="button" class="icon-close" data-close-dialog aria-label="Close pairing QR">✕</button>
+    </div>
+    <p class="dialog-copy">
+      Point your iPhone, iPad, or Android camera at this QR code (same Wi-Fi) to open and pair in one tap, then choose <strong>Add to Home Screen</strong>.
+    </p>
+    <div class="qr-card">
+      <img id="qr-img" class="qr-img" alt="QR code for pairing phone or tablet" width="260" height="260">
+    </div>
+    <div class="qr-url-row">
+      <label class="sr-only" for="qr-url-input">Pairing URL</label>
+      <input id="qr-url-input" class="text-input qr-url-input" type="text" readonly>
+      <button id="qr-copy-btn" type="button" class="send-btn">Copy</button>
+    </div>
+    <p id="qr-hint" class="dialog-hint"></p>
   </dialog>
 
   <dialog id="pair-dialog" class="sheet-dialog" aria-labelledby="pair-title">

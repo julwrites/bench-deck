@@ -21,6 +21,7 @@ class BenchCliTests(unittest.TestCase):
     def test_scripts_are_executable_and_syntactically_valid(self) -> None:
         py_scripts = [
             REPO_ROOT / "lib" / "bench_actions.py",
+            REPO_ROOT / "lib" / "bench_qr.py",
             REPO_ROOT / "lib" / "bench_web.py",
             BIN_DIR / "bench-agy",
             BIN_DIR / "bench-deck",

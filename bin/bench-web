@@ -74,6 +74,8 @@ def print_connection_info(host: str, port: int, token: str) -> None:
 
 
 def main() -> None:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(line_buffering=True)
     args = parse_args()
     host = "127.0.0.1" if args.local_only else args.host
 

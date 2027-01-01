@@ -118,6 +118,8 @@ class BenchWebRemoteTests(unittest.TestCase):
     def test_unauthenticated_api_endpoints_are_rejected(self) -> None:
         for method, path in (
             ("GET", "/api/manifest"),
+            ("GET", "/api/pair"),
+            ("GET", "/api/pair/qr.svg"),
             ("GET", "/api/events"),
             ("POST", "/api/actions/ping"),
             ("POST", "/api/text"),
@@ -280,6 +282,35 @@ class BenchWebRemoteTests(unittest.TestCase):
                 if path == "/manifest.webmanifest":
                     pwa = json.loads(body)
                     self.assertEqual(pwa["display"], "standalone")
+
+    def test_pairing_info_and_qr_svg_endpoints(self) -> None:
+        auth = {"Authorization": f"Bearer {self.token}"}
+
+        # When accessed from localhost, prefer detected LAN IP for phone scanning
+        with mock.patch("bench_web.detect_lan_ip", return_value="192.168.1.42"):
+            status, headers, body = self.request("GET", "/api/pair", headers=auth)
+            self.assertEqual(status, 200)
+            self.assertEqual(headers.get("cache-control"), "no-store")
+            info = json.loads(body)
+            self.assertEqual(info["lan_ip"], "192.168.1.42")
+            self.assertEqual(info["pairing_url"], f"http://192.168.1.42:{self.port}/?pair={self.token}")
+
+            svg_status, svg_headers, svg_body = self.request("GET", "/api/pair/qr.svg", headers=auth)
+            self.assertEqual(svg_status, 200)
+            self.assertIn("image/svg+xml", svg_headers.get("content-type", ""))
+            self.assertEqual(svg_headers.get("cache-control"), "no-store")
+            self.assertTrue(svg_body.startswith(b"<svg "))
+
+        # When accessed via a non-loopback Host (e.g. Tailscale HTTPS), preserve that origin
+        ts_headers = {
+            **auth,
+            "Host": "bench.tailnet.ts.net",
+            "X-Forwarded-Proto": "https",
+        }
+        ts_status, _, ts_body = self.request("GET", "/api/pair", headers=ts_headers)
+        self.assertEqual(ts_status, 200)
+        ts_info = json.loads(ts_body)
+        self.assertEqual(ts_info["pairing_url"], f"https://bench.tailnet.ts.net/?pair={self.token}")
 
     def test_sse_events_hello_handshake(self) -> None:
         conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)

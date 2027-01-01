@@ -12,9 +12,7 @@ import json
 import os
 import queue
 import secrets
-import shutil
 import socket
-import subprocess
 import threading
 import time
 import urllib.parse
@@ -35,6 +33,7 @@ from bench_actions import (
     public_manifest,
     resolve_bin,
 )
+from bench_qr import render_svg as render_qr_svg, render_terminal as render_qr_terminal
 
 WEB_DIR = REPO_ROOT / "web"
 SESSION_COOKIE = "bench_session"
@@ -112,20 +111,40 @@ def detect_lan_ip() -> str | None:
 
 
 def print_qr_if_available(url: str) -> None:
-    qrencode = shutil.which("qrencode")
-    if not qrencode:
-        return
     try:
-        res = subprocess.run(
-            [qrencode, "-t", "ANSIUTF8", "-m", "2", url],
-            capture_output=True,
-            text=True,
-            timeout=5,
-        )
-        if res.returncode == 0 and res.stdout:
-            print(res.stdout)
+        print(render_qr_terminal(url))
     except Exception:
         pass
+
+
+def build_pairing_info(
+    host_header: str,
+    port: int,
+    token: str,
+    is_https: bool = False,
+) -> dict[str, Any]:
+    scheme = "https" if is_https else "http"
+    lan_ip = detect_lan_ip()
+    local_url = f"http://127.0.0.1:{port}/?pair={token}"
+    lan_url = f"http://{lan_ip}:{port}/?pair={token}" if lan_ip else None
+
+    clean_host = (host_header or "").strip()
+    hostname_only = clean_host.split(":", 1)[0].strip("[]").lower()
+    is_loopback = hostname_only in ("", "127.0.0.1", "localhost", "::1")
+
+    if not is_loopback:
+        pairing_url = f"{scheme}://{clean_host}/?pair={token}"
+    elif lan_url:
+        pairing_url = lan_url
+    else:
+        pairing_url = local_url
+
+    return {
+        "pairing_url": pairing_url,
+        "lan_url": lan_url,
+        "local_url": local_url,
+        "lan_ip": lan_ip,
+    }
 
 
 class EventBroker:
@@ -368,6 +387,41 @@ class BenchWebHandler(BaseHTTPRequestHandler):
             manifest["agy_connected"] = self.server._agy_connected()
             manifest["config_mtime"] = self.server._config_mtime()
             self._send_json(HTTPStatus.OK, manifest)
+            return
+
+        if path == "/api/pair":
+            ok, status, err = self._check_auth(require_csrf_header=False)
+            if not ok:
+                self._send_json(status, {"error": err})
+                return
+            info = build_pairing_info(
+                self.headers.get("Host", ""),
+                self.server.server_address[1],
+                self.server.api_token,
+                is_https=self._is_https(),
+            )
+            self._send_json(HTTPStatus.OK, info)
+            return
+
+        if path == "/api/pair/qr.svg":
+            ok, status, err = self._check_auth(require_csrf_header=False)
+            if not ok:
+                self._send_json(status, {"error": err})
+                return
+            info = build_pairing_info(
+                self.headers.get("Host", ""),
+                self.server.server_address[1],
+                self.server.api_token,
+                is_https=self._is_https(),
+            )
+            svg_bytes = render_qr_svg(info["pairing_url"]).encode("utf-8")
+            self.send_response(HTTPStatus.OK)
+            self._send_security_headers()
+            self.send_header("Content-Type", "image/svg+xml; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(svg_bytes)))
+            self.end_headers()
+            self.wfile.write(svg_bytes)
             return
 
         if path == "/api/events":

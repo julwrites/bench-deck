@@ -13,6 +13,13 @@
     menuBtn: document.getElementById("menu-btn"),
     menuDialog: document.getElementById("menu-dialog"),
     menuList: document.getElementById("menu-list"),
+    menuQrBtn: document.getElementById("menu-qr-btn"),
+    qrBtn: document.getElementById("qr-btn"),
+    qrDialog: document.getElementById("qr-dialog"),
+    qrImg: document.getElementById("qr-img"),
+    qrUrlInput: document.getElementById("qr-url-input"),
+    qrCopyBtn: document.getElementById("qr-copy-btn"),
+    qrHint: document.getElementById("qr-hint"),
     reloadBtn: document.getElementById("reload-btn"),
     unpairBtn: document.getElementById("unpair-btn"),
     pairDialog: document.getElementById("pair-dialog"),
@@ -283,6 +290,66 @@
       setConnState("offline");
     };
   }
+
+  async function openQrDialog() {
+    if (els.menuDialog.open) {
+      els.menuDialog.close();
+    }
+    els.qrHint.textContent = "Loading pairing QR…";
+    els.qrUrlInput.value = "";
+    els.qrImg.removeAttribute("src");
+    els.qrDialog.showModal();
+
+    try {
+      const res = await fetch("/api/pair", {
+        credentials: "same-origin",
+        headers: authHeaders(),
+      });
+      if (res.status === 401) {
+        els.qrDialog.close();
+        openPairDialog("Please pair this browser first.");
+        return;
+      }
+      if (!res.ok) {
+        els.qrHint.textContent = `Could not load pairing info (${res.status})`;
+        return;
+      }
+      const info = await res.json();
+      els.qrUrlInput.value = info.pairing_url || "";
+      els.qrImg.src = `/api/pair/qr.svg?t=${Date.now()}`;
+      els.qrHint.textContent = info.lan_ip
+        ? `Workbench LAN IP: ${info.lan_ip}. Keep this QR private — rotate anytime with bench-web --rotate-token.`
+        : "No LAN IP detected; showing local URL.";
+    } catch (err) {
+      els.qrHint.textContent = `Network error: ${err.message}`;
+    }
+  }
+
+  els.qrBtn.addEventListener("click", openQrDialog);
+  els.menuQrBtn.addEventListener("click", openQrDialog);
+
+  els.qrDialog.addEventListener("click", (ev) => {
+    if (ev.target === els.qrDialog) {
+      els.qrDialog.close();
+    }
+  });
+
+  els.qrCopyBtn.addEventListener("click", async () => {
+    const url = els.qrUrlInput.value;
+    if (!url) {
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      els.qrCopyBtn.textContent = "Copied!";
+    } catch {
+      els.qrUrlInput.select();
+      els.qrCopyBtn.textContent = "Selected";
+    }
+    setTimeout(() => {
+      els.qrCopyBtn.textContent = "Copy";
+    }, 1500);
+  });
 
   els.menuBtn.addEventListener("click", () => {
     els.menuDialog.showModal();
