@@ -1,101 +1,122 @@
 {
+  "schema_version": 1,
   "columns": 3,
   "buttons": [
     {
+      "id": "swap-canvas",
       "label": "⇅  Swap Canvas",
       "subtitle": "Pull / Push / Swap Top ↔ Surface",
       "style": "canvas",
-      "cmd": ["/home/julianteh/.local/bin/bench-place", "swap"]
+      "cmd": ["bench-place", "swap"]
     },
     {
+      "id": "toggle-full",
       "label": "↕️  Top / Full",
       "subtitle": "Toggle Dell split / full screen",
       "style": "canvas",
-      "cmd": ["/home/julianteh/.local/bin/bench-place", "toggle-full"]
+      "cmd": ["bench-place", "toggle-full"]
     },
     {
+      "id": "clear-draft",
       "label": "⌫  Clear Draft",
       "subtitle": "Wipe garbled voice input",
       "style": "clear",
-      "cmd": ["/home/julianteh/.local/bin/bench-send", "key", "clear-draft"]
+      "cmd": ["bench-send", "key", "clear-draft"]
     },
     {
+      "id": "voice",
       "label": "🎙️  Voice",
       "subtitle": "Dictate to agy (F5)",
       "style": "voice",
-      "cmd": ["/home/julianteh/.local/bin/bench-send", "key", "f5"]
+      "cmd": ["bench-send", "key", "f5"]
     },
     {
+      "id": "approve",
       "label": "✅  Approve",
       "subtitle": "Send Enter to agy",
       "style": "approve",
-      "cmd": ["/home/julianteh/.local/bin/bench-send", "key", "enter"]
+      "cmd": ["bench-send", "key", "enter"]
     },
     {
+      "id": "stop",
       "label": "⛔  Stop",
       "subtitle": "Interrupt / Esc",
       "style": "stop",
-      "cmd": ["/home/julianteh/.local/bin/bench-send", "key", "esc"]
+      "cmd": ["bench-send", "key", "esc"]
     }
   ],
   "quick_bar": [
     {
+      "id": "live",
       "label": "🗣️ Live",
-      "cmd": ["/home/julianteh/.local/bin/bench-send", "key", "f6"]
+      "cmd": ["bench-send", "key", "f6"]
     },
     {
+      "id": "mode",
       "label": "⚡ Mode",
-      "cmd": ["/home/julianteh/.local/bin/bench-send", "key", "shift+tab"]
+      "cmd": ["bench-send", "key", "shift+tab"]
     },
     {
+      "id": "up",
       "label": "⬆️ Up",
-      "cmd": ["/home/julianteh/.local/bin/bench-send", "key", "up"]
+      "cmd": ["bench-send", "key", "up"]
     },
     {
+      "id": "down",
       "label": "⬇️ Down",
-      "cmd": ["/home/julianteh/.local/bin/bench-send", "key", "down"]
+      "cmd": ["bench-send", "key", "down"]
     },
     {
+      "id": "sessions",
       "label": "🔀 Sessions",
-      "cmd": ["/home/julianteh/.local/bin/bench-send", "text", "/resume"]
+      "cmd": ["bench-send", "text", "/resume"]
     },
     {
+      "id": "close-canvas",
       "label": "✖️ Close",
-      "cmd": ["/home/julianteh/.local/bin/bench-place", "close-canvas"]
+      "cmd": ["bench-place", "close-canvas"]
     }
   ],
   "menu": [
     {
+      "id": "switch-model",
       "label": "🧠 Switch Model (/model)",
-      "cmd": ["/home/julianteh/.local/bin/bench-send", "text", "/model"]
+      "cmd": ["bench-send", "text", "/model"]
     },
     {
+      "id": "new-chat",
       "label": "✨ New Chat (/new)",
-      "cmd": ["/home/julianteh/.local/bin/bench-send", "text", "/new"]
+      "cmd": ["bench-send", "text", "/new"]
     },
     {
+      "id": "rewind",
       "label": "⏪ Rewind Turn (Esc×2)",
-      "cmd": ["/home/julianteh/.local/bin/bench-send", "key", "rewind"]
+      "cmd": ["bench-send", "key", "rewind"]
     },
     {
+      "id": "compact",
       "label": "🧹 Compact Context (/compact)",
-      "cmd": ["/home/julianteh/.local/bin/bench-send", "text", "/compact"]
+      "cmd": ["bench-send", "text", "/compact"]
     },
     {
+      "id": "reset-layout",
       "label": "📐 Reset Layout",
-      "cmd": ["/home/julianteh/.local/bin/bench-place", "reset-layout"]
+      "cmd": ["bench-place", "reset-layout"]
     },
     {
+      "id": "restart-auto",
       "label": "🔄 Restart agy (Auto)",
-      "cmd": ["/home/julianteh/.local/bin/bench-restart", "--continue"]
+      "cmd": ["bench-restart", "--continue"]
     },
     {
+      "id": "restart-turbo",
       "label": "🚀 Restart agy (Turbo)",
-      "cmd": ["/home/julianteh/.local/bin/bench-restart", "--continue", "--dangerously-skip-permissions"]
+      "cmd": ["bench-restart", "--continue", "--dangerously-skip-permissions"]
     },
     {
+      "id": "open-terminal",
       "label": "💻 Open Terminal (Last Resort)",
-      "cmd": ["systemd-run", "--user", "/usr/bin/ptyxis", "--new-window", "-d", "/home/julianteh/workbench"]
+      "cmd": ["systemd-run", "--user", "ptyxis", "--new-window", "-d", "${BENCH_WORKDIR}"]
     }
   ]
 }

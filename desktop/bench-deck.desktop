@@ -1,7 +1,7 @@
 [Desktop Entry]
 Name=Bench Deck
-Comment=Touch Software Macropad for Surface Go 3 Electronics Workbench
-Exec=/home/julianteh/.local/bin/bench-deck
+Comment=Touch Software Macropad for Linux Electronics Workbench
+Exec=sh -c 'exec "$HOME/.local/bin/bench-deck"'
 Icon=input-gaming
 Terminal=false
 Type=Application

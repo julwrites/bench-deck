@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""Shared action runner CLI for Bench Deck (used by GTK4, future PWA, and hardware macropads)."""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+LIB_DIR = Path(__file__).resolve().parent.parent / "lib"
+if str(LIB_DIR) not in sys.path:
+    sys.path.insert(0, str(LIB_DIR))
+
+from bench_actions import (  # noqa: E402
+    execute_action,
+    find_action,
+    get_config_path,
+    iter_actions,
+    load_config,
+    public_manifest,
+)
+
+
+def usage() -> None:
+    print(
+        "Usage:\n"
+        "  bench-run list [--json]     List available actions (or client-safe manifest JSON)\n"
+        "  bench-run exec <action_id>  Execute an action by its stable ID from macropad.json\n"
+        "  bench-run config-path       Print the active macropad.json path"
+    )
+
+
+def main() -> None:
+    if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
+        usage()
+        sys.exit(0)
+
+    cmd = sys.argv[1].lower()
+    if cmd == "config-path":
+        print(get_config_path())
+        return
+
+    cfg = load_config()
+
+    if cmd == "list":
+        if "--json" in sys.argv[2:]:
+            print(json.dumps(public_manifest(cfg), indent=2, ensure_ascii=False))
+            return
+        for group, _idx, item in iter_actions(cfg):
+            print(f"{item['id']:18s}  [{group:11s}]  {item.get('label', '')}")
+        return
+
+    if cmd == "exec":
+        if len(sys.argv) < 3:
+            print("Usage: bench-run exec <action_id>", file=sys.stderr)
+            sys.exit(1)
+        action_id = sys.argv[2]
+        action = find_action(cfg, action_id)
+        if action is None:
+            print(f"Unknown action ID: {action_id}", file=sys.stderr)
+            sys.exit(1)
+        rc, out, err = execute_action(action)
+        if out:
+            print(out)
+        if err:
+            print(err, file=sys.stderr)
+        sys.exit(rc)
+
+    print(f"Unknown subcommand: {cmd}", file=sys.stderr)
+    usage()
+    sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,17 +1,22 @@
 #!/usr/bin/env python3
 """Touch-friendly GTK4 + Libadwaita software macropad for the Surface Go 3 electronics bench."""
-import json
 import os
-import subprocess
+import sys
 import threading
+from pathlib import Path
 import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 
-CONFIG_PATH = "/home/julianteh/workbench/macropad.json"
-BENCH_SEND = "/home/julianteh/.local/bin/bench-send"
+LIB_DIR = Path(__file__).resolve().parent.parent / "lib"
+if str(LIB_DIR) not in sys.path:
+    sys.path.insert(0, str(LIB_DIR))
+
+from bench_actions import execute_action, get_config_path, load_config  # noqa: E402
+
+CONFIG_PATH = get_config_path()
 
 CSS = b"""
 window {
@@ -117,7 +122,7 @@ window {
 
 class BenchDeckApp(Adw.Application):
     def __init__(self):
-        super().__init__(application_id="dev.julsurface.BenchDeck")
+        super().__init__(application_id="io.github.julwrites.BenchDeck")
         self.win = None
         self.grid = None
         self.session_box = None
@@ -125,7 +130,7 @@ class BenchDeckApp(Adw.Application):
         self.menu_box = None
         self.menu_popover = None
         self.status_label = None
-        self.monitor = None
+        self.monitors = []
         self.reload_source = None
 
     def do_activate(self):
@@ -139,7 +144,7 @@ class BenchDeckApp(Adw.Application):
         )
 
         if self.win is None:
-            Gtk.Window.set_default_icon_name("dev.julsurface.BenchDeck")
+            Gtk.Window.set_default_icon_name("io.github.julwrites.BenchDeck")
             self.win = Adw.ApplicationWindow(application=self)
             self.win.set_title("Bench Deck")
             self.win.set_default_size(1040, 680)
@@ -200,14 +205,25 @@ class BenchDeckApp(Adw.Application):
         self.win.present()
 
     def setup_file_monitor(self):
-        gdir = Gio.File.new_for_path(os.path.dirname(CONFIG_PATH))
-        self.monitor = gdir.monitor_directory(Gio.FileMonitorFlags.WATCH_MOVES, None)
-        self.monitor.connect("changed", self.on_config_changed)
+        watched_dirs = {CONFIG_PATH.parent}
+        try:
+            watched_dirs.add(CONFIG_PATH.resolve().parent)
+        except OSError:
+            pass
+        for directory in watched_dirs:
+            gdir = Gio.File.new_for_path(str(directory))
+            mon = gdir.monitor_directory(Gio.FileMonitorFlags.WATCH_MOVES, None)
+            mon.connect("changed", self.on_config_changed)
+            self.monitors.append(mon)
 
     def on_config_changed(self, _monitor, file, other_file, _event_type):
-        target = os.path.basename(CONFIG_PATH)
+        targets = {CONFIG_PATH.name}
+        try:
+            targets.add(CONFIG_PATH.resolve().name)
+        except OSError:
+            pass
         names = {f.get_basename() for f in (file, other_file) if f is not None}
-        if target not in names:
+        if not (targets & names):
             return
         if self.reload_source:
             GLib.source_remove(self.reload_source)
@@ -222,27 +238,17 @@ class BenchDeckApp(Adw.Application):
     def set_status(self, msg):
         GLib.idle_add(self.status_label.set_text, msg[:60])
 
-    def run_cmd(self, cmd, label):
+    def run_action(self, action, label):
         self.set_status(f"Running: {label}…")
         def worker():
-            try:
-                res = subprocess.run(cmd, capture_output=True, text=True, timeout=10)
-                if res.returncode == 0:
-                    out = (res.stdout.strip() or label).splitlines()[-1]
-                    self.set_status(f"✓ {out}")
-                else:
-                    err = (res.stderr.strip() or f"exit {res.returncode}").splitlines()[-1]
-                    self.set_status(f"✗ {err}")
-            except Exception as e:
-                self.set_status(f"✗ {e}")
+            rc, out, err = execute_action(action, timeout=10)
+            if rc == 0:
+                summary = (out or label).splitlines()[-1]
+                self.set_status(f"✓ {summary}")
+            else:
+                summary = (err or f"exit {rc}").splitlines()[-1]
+                self.set_status(f"✗ {summary}")
         threading.Thread(target=worker, daemon=True).start()
-
-    def on_send_text(self, *_args):
-        text = self.entry.get_text().strip()
-        if not text:
-            return
-        self.entry.set_text("")
-        self.run_cmd([BENCH_SEND, "text", text], f"Sent: {text}")
 
     def load_buttons(self):
         while child := self.grid.get_first_child():
@@ -255,8 +261,7 @@ class BenchDeckApp(Adw.Application):
             self.menu_box.remove(child)
 
         try:
-            with open(CONFIG_PATH, "r", encoding="utf-8") as f:
-                cfg = json.load(f)
+            cfg = load_config(CONFIG_PATH)
         except Exception as e:
             self.set_status(f"Config error: {e}")
             return
@@ -283,9 +288,8 @@ class BenchDeckApp(Adw.Application):
                 vbox.append(sub)
             btn.set_child(vbox)
 
-            cmd = b.get("cmd", [])
             label = b.get("label", f"Key {idx+1}")
-            btn.connect("clicked", lambda _w, c=cmd, l=label: self.run_cmd(c, l))
+            btn.connect("clicked", lambda _w, a=b, l=label: self.run_action(a, l))
             self.grid.attach(btn, idx % cols, idx // cols, 1, 1)
 
         session_bar = cfg.get("session_bar", [])
@@ -293,17 +297,15 @@ class BenchDeckApp(Adw.Application):
         for sb in session_bar:
             btn = Gtk.Button(label=sb.get("label", "?"))
             btn.add_css_class("session-btn")
-            cmd = sb.get("cmd", [])
             label = sb.get("label", "Session")
-            btn.connect("clicked", lambda _w, c=cmd, l=label: self.run_cmd(c, l))
+            btn.connect("clicked", lambda _w, a=sb, l=label: self.run_action(a, l))
             self.session_box.append(btn)
 
         for qb in cfg.get("quick_bar", []):
             btn = Gtk.Button(label=qb.get("label", "?"))
             btn.add_css_class("quick-btn")
-            cmd = qb.get("cmd", [])
             label = qb.get("label", "Quick")
-            btn.connect("clicked", lambda _w, c=cmd, l=label: self.run_cmd(c, l))
+            btn.connect("clicked", lambda _w, a=qb, l=label: self.run_action(a, l))
             self.quick_box.append(btn)
 
         for item in cfg.get("menu", []):
@@ -312,11 +314,10 @@ class BenchDeckApp(Adw.Application):
             btn.set_halign(Gtk.Align.FILL)
             if child := btn.get_child():
                 child.set_halign(Gtk.Align.START)
-            cmd = item.get("cmd", [])
             label = item.get("label", "Menu")
-            def on_menu_click(_w, c=cmd, l=label):
+            def on_menu_click(_w, a=item, l=label):
                 self.menu_popover.popdown()
-                self.run_cmd(c, l)
+                self.run_action(a, l)
             btn.connect("clicked", on_menu_click)
             self.menu_box.append(btn)
 

@@ -1,14 +1,25 @@
 #!/usr/bin/env python3
 """Cleanly restart the Dell Bottom agy CLI session and re-snap it to the bottom half."""
 import os
+import shlex
+import shutil
 import subprocess
 import sys
 import time
+from pathlib import Path
 
-BENCH_AGY = "/home/julianteh/.local/bin/bench-agy"
-BENCH_PLACE = "/home/julianteh/.local/bin/bench-place"
-UNIT = "bench-agy-terminal.service"
-TITLE = "Antigravity CLI (agy)"
+LIB_DIR = Path(__file__).resolve().parent.parent / "lib"
+if str(LIB_DIR) not in sys.path:
+    sys.path.insert(0, str(LIB_DIR))
+
+from bench_actions import get_workdir, resolve_bin  # noqa: E402
+
+BENCH_AGY = resolve_bin("bench-agy", "BENCH_AGY_BIN")
+BENCH_PLACE = resolve_bin("bench-place", "BENCH_PLACE_BIN")
+WORKDIR = str(get_workdir())
+TERMINAL = os.environ.get("BENCH_TERMINAL") or shutil.which("ptyxis") or "/usr/bin/ptyxis"
+UNIT = os.environ.get("BENCH_AGY_UNIT", "bench-agy-terminal.service")
+TITLE = os.environ.get("BENCH_AGY_TITLE", "Antigravity CLI (agy)")
 
 
 def run(cmd, check=False):
@@ -17,18 +28,18 @@ def run(cmd, check=False):
 
 def main():
     extra_args = sys.argv[1:] if len(sys.argv) > 1 else ["--continue"]
-    agy_cmd = " ".join([BENCH_AGY, *extra_args])
+    agy_cmd = shlex.join([BENCH_AGY, *extra_args])
 
     # Stop existing terminal service cleanly
     run(["systemctl", "--user", "stop", UNIT])
     run(["systemctl", "--user", "reset-failed", UNIT])
     time.sleep(0.5)
 
-    # Start fresh terminal service in /home/julianteh/workbench
+    # Start fresh terminal service in the workbench directory
     launch = run([
         "systemd-run", "--user", f"--unit={UNIT}",
-        "/usr/bin/ptyxis", "--new-window",
-        "-d", "/home/julianteh/workbench",
+        TERMINAL, "--new-window",
+        "-d", WORKDIR,
         "-T", TITLE,
         "--", "bash", "-lc", f"{agy_cmd}; exec bash",
     ])

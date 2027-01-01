@@ -1,18 +1,48 @@
 #!/usr/bin/env python3
 """Place, pull, push, toggle, or focus windows on the Surface Go 3 + Portrait 2K Dell bench."""
 import json
+import os
 import subprocess
 import sys
 import time
+from pathlib import Path
 
-ZONES = {
+LIB_DIR = Path(__file__).resolve().parent.parent / "lib"
+if str(LIB_DIR) not in sys.path:
+    sys.path.insert(0, str(LIB_DIR))
+
+from bench_actions import get_config_dir  # noqa: E402
+
+DEFAULT_ZONES = {
     "top": (4, 4, 1144, 1016),
     "bottom": (4, 1028, 1144, 1016),
     "full": (4, 4, 1144, 2040),
     "surface": (67, 2088, 1085, 728),
 }
 
-PROTECTED_TITLES = ("bench deck", "antigravity cli (agy)")
+DEFAULT_PROTECTED_TITLES = ("bench deck", "antigravity cli (agy)")
+
+
+def load_layout_config():
+    zones = dict(DEFAULT_ZONES)
+    protected = list(DEFAULT_PROTECTED_TITLES)
+    cfg_override = os.environ.get("BENCH_ZONES_CONFIG")
+    cfg_path = Path(os.path.expanduser(cfg_override)) if cfg_override else (get_config_dir() / "zones.json")
+    if cfg_path.exists():
+        try:
+            data = json.loads(cfg_path.read_text(encoding="utf-8"))
+            raw_zones = data.get("zones", data) if isinstance(data, dict) else {}
+            for name, rect in raw_zones.items():
+                if isinstance(rect, list) and len(rect) == 4:
+                    zones[name] = tuple(int(v) for v in rect)
+            if isinstance(data, dict) and isinstance(data.get("protected_titles"), list):
+                protected = [str(t).lower() for t in data["protected_titles"]]
+        except Exception as exc:
+            print(f"Warning: could not parse {cfg_path}: {exc}", file=sys.stderr)
+    return zones, tuple(protected)
+
+
+ZONES, PROTECTED_TITLES = load_layout_config()
 
 
 def gdbus(method, *args):
@@ -93,9 +123,12 @@ def find_surface_window(windows):
 
 def main():
     if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
-        print("Usage: bench-place <top|bottom|full|surface|pull-top|push-surface|swap|toggle-full|close-top|reset-layout|focus|list> [query]")
+        print("Usage: bench-place <top|bottom|full|surface|pull-top|push-surface|swap|toggle-full|close-top|close-canvas|reset-layout|focus|list|zones> [query]")
         sys.exit(0)
     action = sys.argv[1].lower()
+    if action == "zones":
+        print(json.dumps({k: list(v) for k, v in ZONES.items()}, indent=2))
+        return
     query = " ".join(sys.argv[2:]).strip() or None
     windows = list_windows()
 

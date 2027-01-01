@@ -6,13 +6,19 @@ import pty
 import select
 import signal
 import socket
-import struct
 import sys
 import termios
 import threading
 import tty
+from pathlib import Path
 
-SOCK_PATH = f"/run/user/{os.getuid()}/bench-agy.sock"
+LIB_DIR = Path(__file__).resolve().parent.parent / "lib"
+if str(LIB_DIR) not in sys.path:
+    sys.path.insert(0, str(LIB_DIR))
+
+from bench_actions import get_sock_path, resolve_bin  # noqa: E402
+
+SOCK_PATH = get_sock_path()
 
 
 def get_winsize(fd):
@@ -67,10 +73,11 @@ def socket_server(master_fd, stop_event):
 
 def main():
     args = sys.argv[1:]
+    agy_bin = resolve_bin("agy", "BENCH_AGY_BIN")
     if "--dangerously-skip-permissions" in args:
-        cmd = ["/home/julianteh/.local/bin/agy", "--remote-control", *args]
+        cmd = [agy_bin, "--remote-control", *args]
     else:
-        cmd = ["/home/julianteh/.local/bin/agy", "--remote-control", "--sandbox", "--mode=auto", *args]
+        cmd = [agy_bin, "--remote-control", "--sandbox", "--mode=auto", *args]
     pid, master_fd = pty.fork()
     if pid == 0:
         os.execv(cmd[0], cmd)

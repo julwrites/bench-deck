@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
 """Send keys or text directly into the running bench-agy PTY session."""
-import os
 import socket
 import sys
 import time
+from pathlib import Path
 
-SOCK_PATH = f"/run/user/{os.getuid()}/bench-agy.sock"
+LIB_DIR = Path(__file__).resolve().parent.parent / "lib"
+if str(LIB_DIR) not in sys.path:
+    sys.path.insert(0, str(LIB_DIR))
+
+from bench_actions import get_sock_path  # noqa: E402
+
+SOCK_PATH = get_sock_path()
 
 KEYS = {
     "f5": b"\x1b[15~",
@@ -34,9 +40,13 @@ KEYS = {
 
 
 def send_raw(data: bytes):
-    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
-        s.connect(SOCK_PATH)
-        s.sendall(data)
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
+            s.connect(SOCK_PATH)
+            s.sendall(data)
+    except OSError as exc:
+        print(f"Could not connect to bench-agy socket ({SOCK_PATH}): {exc}", file=sys.stderr)
+        sys.exit(1)
 
 
 def main():
