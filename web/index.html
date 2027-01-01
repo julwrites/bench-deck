@@ -29,6 +29,7 @@
     </header>
 
     <main class="deck-body">
+      <nav id="bank-bar" class="bank-bar" aria-label="6-slot bank switcher" hidden></nav>
       <section id="pad-grid" class="pad-grid" aria-label="Primary actions"></section>
       <section id="session-bar" class="bar-row session-bar" aria-label="Session controls" hidden></section>
       <section id="quick-bar" class="bar-row quick-bar" aria-label="Quick actions"></section>
@@ -64,6 +65,15 @@
         <button type="button" class="theme-chip" data-theme-choice="line">Line</button>
         <button type="button" class="theme-chip" data-theme-choice="hardware">Hardware</button>
         <button type="button" class="theme-chip" data-theme-choice="pedalboard">Pedalboard</button>
+      </div>
+    </div>
+    <div class="theme-section">
+      <span class="theme-section-label">Layout</span>
+      <div id="layout-picker" class="theme-picker" role="group" aria-label="Select screen layout">
+        <button type="button" class="theme-chip" data-layout-choice="auto">Auto</button>
+        <button type="button" class="theme-chip" data-layout-choice="compact">6-Slot</button>
+        <button type="button" class="theme-chip" data-layout-choice="tablet">Tablet</button>
+        <button type="button" class="theme-chip" data-layout-choice="surface">Surface</button>
       </div>
     </div>
     <hr class="menu-sep">

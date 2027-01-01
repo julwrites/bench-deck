@@ -162,6 +162,93 @@ body {
   padding: 14px 16px;
 }
 
+.bank-bar {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+  flex: none;
+}
+
+.bank-tab {
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(20, 24, 29, 0.72);
+  color: #cbd5e1;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bank-tab.is-active {
+  background: #23517e;
+  border-color: #7cc4fa;
+  color: #ffffff;
+}
+
+:root[data-theme="hardware"] .bank-tab {
+  background: linear-gradient(180deg, #dde2e7 0%, #c1c8cf 100%);
+  border-color: rgba(24, 30, 36, 0.34);
+  color: #20262c;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 0 rgba(24, 30, 36, 0.28);
+}
+
+:root[data-theme="hardware"] .bank-tab.is-active {
+  background: linear-gradient(180deg, #bd7b32 0%, #9b601f 100%);
+  border-color: #4d2e0d;
+  color: #fffbf2;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 2px 0 #4d2e0d;
+}
+
+:root[data-theme="line"] .bank-tab {
+  background: transparent;
+  border-radius: 3px;
+  border: 1.5px solid #30363d;
+  color: #8b949e;
+}
+
+:root[data-theme="line"] .bank-tab.is-active {
+  border-color: #58a6ff;
+  color: #58a6ff;
+  background: rgba(88, 166, 255, 0.12);
+}
+
+:root[data-theme="pedalboard"] .bank-tab {
+  background: linear-gradient(180deg, #272a32 0%, #17191e 100%);
+  border: 1.5px solid #090a0d;
+  color: #cbd5e1;
+}
+
+:root[data-theme="pedalboard"] .bank-tab.is-active {
+  background: linear-gradient(180deg, #c4761c 0%, #8f5410 100%);
+  color: #161108;
+}
+
+:root[data-layout="compact"] .deck-body {
+  gap: 10px;
+  padding: 10px 12px;
+}
+
+:root[data-layout="compact"] .pad-grid {
+  gap: 10px;
+}
+
+:root[data-layout="surface"] .deck-body {
+  padding: 14px 18px;
+  gap: 12px;
+}
+
+:root[data-layout="surface"] .pad-grid {
+  gap: 14px;
+}
+
 .pad-grid {
   flex: 1 1 auto;
   min-height: 0;
@@ -348,6 +435,10 @@ body {
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
+}
+
+.theme-section + .theme-section {
+  margin-top: 10px;
 }
 
 .theme-section {

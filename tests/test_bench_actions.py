@@ -94,13 +94,16 @@ class BenchActionsTests(unittest.TestCase):
         self.assertEqual(out, "")
         self.assertIn("broken", err)
 
-    def test_public_manifest_theme_validation(self) -> None:
-        valid = bench_actions.public_manifest({"theme": "pedalboard", "buttons": []})
+    def test_public_manifest_theme_and_layout_validation(self) -> None:
+        valid = bench_actions.public_manifest({"theme": "pedalboard", "layout": "compact", "buttons": []})
         self.assertEqual(valid["theme"], "pedalboard")
         self.assertEqual(valid["themes"], ["flat", "line", "hardware", "pedalboard"])
+        self.assertEqual(valid["layout"], "compact")
+        self.assertEqual(valid["layouts"], ["auto", "compact", "tablet", "surface"])
 
-        fallback = bench_actions.public_manifest({"theme": "nonexistent", "buttons": []})
+        fallback = bench_actions.public_manifest({"theme": "nonexistent", "layout": "weird", "buttons": []})
         self.assertEqual(fallback["theme"], "hardware")
+        self.assertEqual(fallback["layout"], "auto")
 
 
 if __name__ == "__main__":

@@ -3,8 +3,17 @@
 
   const TOKEN_KEY = "bench_deck_token";
   const THEME_KEY = "bench_deck_theme";
+  const LAYOUT_KEY = "bench_deck_layout";
+  const COMPACT_SLOTS = 6;
   const VALID_STYLES = new Set(["voice", "approve", "stop", "canvas", "clear"]);
   const THEME_ORDER = ["flat", "line", "hardware", "pedalboard"];
+  const LAYOUT_ORDER = ["auto", "compact", "tablet", "surface"];
+  const LAYOUT_LABELS = {
+    auto: "Auto",
+    compact: "6-Slot",
+    tablet: "Tablet",
+    surface: "Surface",
+  };
   const THEME_LABELS = {
     flat: "Flat",
     line: "Line",
@@ -22,6 +31,7 @@
     connDot: document.getElementById("conn-dot"),
     statusText: document.getElementById("status-text"),
     padGrid: document.getElementById("pad-grid"),
+    bankBar: document.getElementById("bank-bar"),
     sessionBar: document.getElementById("session-bar"),
     quickBar: document.getElementById("quick-bar"),
     themeCycleBtn: document.getElementById("theme-cycle-btn"),
@@ -49,6 +59,9 @@
   let eventSource = null;
   let agyConnected = false;
   let activeTheme = "hardware";
+  let activeLayout = "auto";
+  let currentManifest = null;
+  let currentBank = 0;
 
   function getSavedTheme() {
     try {
@@ -56,6 +69,53 @@
       return THEME_ORDER.includes(saved) ? saved : "";
     } catch {
       return "";
+    }
+  }
+
+  function getSavedLayout() {
+    try {
+      const saved = localStorage.getItem(LAYOUT_KEY) || "";
+      return LAYOUT_ORDER.includes(saved) ? saved : "";
+    } catch {
+      return "";
+    }
+  }
+
+  function resolveEffectiveLayout(layout) {
+    if (layout !== "auto") {
+      return layout;
+    }
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    if (w <= 640 || h <= 540) {
+      return "compact";
+    }
+    if (w >= 960 && h <= 820) {
+      return "surface";
+    }
+    return "tablet";
+  }
+
+  function applyLayout(layout, persist = true) {
+    const next = LAYOUT_ORDER.includes(layout) ? layout : "auto";
+    activeLayout = next;
+    const effective = resolveEffectiveLayout(next);
+    document.documentElement.dataset.layout = effective;
+    document.documentElement.dataset.layoutPref = next;
+    document.querySelectorAll("[data-layout-choice]").forEach((btn) => {
+      const isSelected = btn.dataset.layoutChoice === next;
+      btn.classList.toggle("is-active", isSelected);
+      btn.setAttribute("aria-pressed", String(isSelected));
+    });
+    if (persist) {
+      try {
+        localStorage.setItem(LAYOUT_KEY, next);
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    if (currentManifest) {
+      renderManifest(currentManifest);
     }
   }
 
@@ -182,8 +242,12 @@
       return false;
     }
     const manifest = await res.json();
+    currentManifest = manifest;
     if (!getSavedTheme() && manifest.theme && THEME_ORDER.includes(manifest.theme)) {
       applyTheme(manifest.theme, false);
+    }
+    if (!getSavedLayout() && manifest.layout && LAYOUT_ORDER.includes(manifest.layout)) {
+      applyLayout(manifest.layout, false);
     }
     agyConnected = Boolean(manifest.agy_connected);
     setConnState(agyConnected ? "online" : "warn");
@@ -201,65 +265,128 @@
     return btn;
   }
 
-  function renderManifest(manifest) {
-    const cols = Math.max(1, Number(manifest.columns) || 3);
-    els.padGrid.style.setProperty("--cols", String(cols));
+  function buildPadButton(item, slotNumber) {
+    const styleClass = VALID_STYLES.has(item.style) ? `pad-${item.style}` : "pad-canvas";
+    const btn = createActionButton(item, `pad-btn ${styleClass}`, triggerAction);
 
-    els.padGrid.replaceChildren();
-    const buttons = manifest.buttons || [];
-    buttons.forEach((item, index) => {
-      const styleClass = VALID_STYLES.has(item.style) ? `pad-${item.style}` : "pad-canvas";
-      const btn = createActionButton(item, `pad-btn ${styleClass}`, triggerAction);
+    const cap = document.createElement("span");
+    cap.className = "cap-face";
 
-      const cap = document.createElement("span");
-      cap.className = "cap-face";
+    const meta = document.createElement("span");
+    meta.className = "cap-meta";
+    const idxEl = document.createElement("span");
+    idxEl.className = "cap-index";
+    idxEl.textContent = String(slotNumber).padStart(2, "0");
+    const ledEl = document.createElement("span");
+    ledEl.className = "cap-led";
+    ledEl.setAttribute("aria-hidden", "true");
+    meta.append(idxEl, ledEl);
+    cap.appendChild(meta);
 
-      const meta = document.createElement("span");
-      meta.className = "cap-meta";
-      const idxEl = document.createElement("span");
-      idxEl.className = "cap-index";
-      idxEl.textContent = String(index + 1).padStart(2, "0");
-      const ledEl = document.createElement("span");
-      ledEl.className = "cap-led";
-      ledEl.setAttribute("aria-hidden", "true");
-      meta.append(idxEl, ledEl);
-      cap.appendChild(meta);
+    const title = document.createElement("span");
+    title.className = "pad-title";
+    title.textContent = item.label || item.id;
+    cap.appendChild(title);
 
-      const title = document.createElement("span");
-      title.className = "pad-title";
-      title.textContent = item.label || item.id;
-      cap.appendChild(title);
-
-      if (item.subtitle) {
-        const sub = document.createElement("span");
-        sub.className = "pad-sub";
-        sub.textContent = item.subtitle;
-        cap.appendChild(sub);
-      }
-
-      const stomp = document.createElement("span");
-      stomp.className = "stomp-switch";
-      stomp.setAttribute("aria-hidden", "true");
-      cap.appendChild(stomp);
-
-      btn.appendChild(cap);
-      els.padGrid.appendChild(btn);
-    });
-
-    const sessions = manifest.session_bar || [];
-    els.sessionBar.hidden = sessions.length === 0;
-    els.sessionBar.replaceChildren();
-    for (const item of sessions) {
-      const btn = createActionButton(item, "session-btn", triggerAction);
-      btn.textContent = item.label || item.id;
-      els.sessionBar.appendChild(btn);
+    if (item.subtitle) {
+      const sub = document.createElement("span");
+      sub.className = "pad-sub";
+      sub.textContent = item.subtitle;
+      cap.appendChild(sub);
     }
 
-    els.quickBar.replaceChildren();
-    for (const item of manifest.quick_bar || []) {
-      const btn = createActionButton(item, "quick-btn", triggerAction);
-      btn.textContent = item.label || item.id;
-      els.quickBar.appendChild(btn);
+    const stomp = document.createElement("span");
+    stomp.className = "stomp-switch";
+    stomp.setAttribute("aria-hidden", "true");
+    cap.appendChild(stomp);
+
+    btn.appendChild(cap);
+    return btn;
+  }
+
+  function chunkActionsIntoBanks(manifest) {
+    const groups = [
+      { name: "Main", items: manifest.buttons || [] },
+      { name: "Session", items: manifest.session_bar || [] },
+      { name: "Nav", items: manifest.quick_bar || [] },
+    ];
+    const banks = [];
+    for (const grp of groups) {
+      const list = grp.items;
+      for (let i = 0; i < list.length; i += COMPACT_SLOTS) {
+        const page = list.slice(i, i + COMPACT_SLOTS);
+        const suffix = list.length > COMPACT_SLOTS ? ` ${Math.floor(i / COMPACT_SLOTS) + 1}` : "";
+        banks.push({ label: `${grp.name}${suffix}`, items: page });
+      }
+    }
+    if (banks.length === 0) {
+      banks.push({ label: "Main", items: [] });
+    }
+    return banks;
+  }
+
+  function renderManifest(manifest) {
+    const effective = resolveEffectiveLayout(activeLayout);
+    document.documentElement.dataset.layout = effective;
+
+    if (effective === "compact") {
+      const banks = chunkActionsIntoBanks(manifest);
+      if (currentBank >= banks.length) {
+        currentBank = 0;
+      }
+      const activeBank = banks[currentBank];
+      const portrait = window.innerHeight > window.innerWidth;
+      els.padGrid.style.setProperty("--cols", portrait ? "2" : "3");
+
+      els.bankBar.hidden = banks.length <= 1;
+      els.bankBar.replaceChildren();
+      banks.forEach((bank, idx) => {
+        const tab = document.createElement("button");
+        tab.type = "button";
+        tab.className = "bank-tab" + (idx === currentBank ? " is-active" : "");
+        tab.textContent = `${idx + 1} · ${bank.label}`;
+        tab.setAttribute("aria-pressed", String(idx === currentBank));
+        tab.addEventListener("click", () => {
+          currentBank = idx;
+          renderManifest(manifest);
+        });
+        els.bankBar.appendChild(tab);
+      });
+
+      els.padGrid.replaceChildren();
+      activeBank.items.forEach((item, index) => {
+        els.padGrid.appendChild(buildPadButton(item, currentBank * COMPACT_SLOTS + index + 1));
+      });
+
+      els.sessionBar.hidden = true;
+      els.quickBar.hidden = true;
+    } else {
+      els.bankBar.hidden = true;
+      const cols = Math.max(1, Number(manifest.columns) || 3);
+      els.padGrid.style.setProperty("--cols", String(cols));
+
+      els.padGrid.replaceChildren();
+      (manifest.buttons || []).forEach((item, index) => {
+        els.padGrid.appendChild(buildPadButton(item, index + 1));
+      });
+
+      const sessions = manifest.session_bar || [];
+      els.sessionBar.hidden = sessions.length === 0;
+      els.sessionBar.replaceChildren();
+      for (const item of sessions) {
+        const btn = createActionButton(item, "session-btn", triggerAction);
+        btn.textContent = item.label || item.id;
+        els.sessionBar.appendChild(btn);
+      }
+
+      const quicks = manifest.quick_bar || [];
+      els.quickBar.hidden = quicks.length === 0;
+      els.quickBar.replaceChildren();
+      for (const item of quicks) {
+        const btn = createActionButton(item, "quick-btn", triggerAction);
+        btn.textContent = item.label || item.id;
+        els.quickBar.appendChild(btn);
+      }
     }
 
     els.menuList.replaceChildren();
@@ -424,6 +551,51 @@
     });
   });
 
+  document.querySelectorAll("[data-layout-choice]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const choice = btn.dataset.layoutChoice;
+      if (choice) {
+        applyLayout(choice, true);
+        setStatus(`Layout: ${LAYOUT_LABELS[choice]}`);
+      }
+    });
+  });
+
+  // Swipe left/right on pad-grid to flip 6-slot banks in compact mode
+  let touchStartX = null;
+  let touchStartY = null;
+  els.padGrid.addEventListener("touchstart", (ev) => {
+    if (ev.touches.length === 1) {
+      touchStartX = ev.touches[0].clientX;
+      touchStartY = ev.touches[0].clientY;
+    }
+  }, { passive: true });
+  els.padGrid.addEventListener("touchend", (ev) => {
+    if (touchStartX === null || !currentManifest) {
+      return;
+    }
+    if (resolveEffectiveLayout(activeLayout) !== "compact") {
+      touchStartX = null;
+      return;
+    }
+    const dx = ev.changedTouches[0].clientX - touchStartX;
+    const dy = ev.changedTouches[0].clientY - touchStartY;
+    touchStartX = null;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      const banks = chunkActionsIntoBanks(currentManifest);
+      if (banks.length > 1) {
+        currentBank = (currentBank + (dx < 0 ? 1 : -1) + banks.length) % banks.length;
+        renderManifest(currentManifest);
+      }
+    }
+  }, { passive: true });
+
+  window.addEventListener("resize", () => {
+    if (currentManifest && (activeLayout === "auto" || activeLayout === "compact")) {
+      renderManifest(currentManifest);
+    }
+  });
+
   els.qrBtn.addEventListener("click", openQrDialog);
 
   els.qrDialog.addEventListener("click", (ev) => {
@@ -549,6 +721,13 @@
       applyTheme(themeParam, true);
     } else {
       applyTheme(getSavedTheme() || "hardware", false);
+    }
+
+    const layoutParam = (params.get("layout") || "").trim().toLowerCase();
+    if (LAYOUT_ORDER.includes(layoutParam)) {
+      applyLayout(layoutParam, true);
+    } else {
+      applyLayout(getSavedLayout() || "auto", false);
     }
 
     if ("serviceWorker" in navigator && window.isSecureContext) {
