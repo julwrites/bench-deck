@@ -13,7 +13,6 @@
     menuBtn: document.getElementById("menu-btn"),
     menuDialog: document.getElementById("menu-dialog"),
     menuList: document.getElementById("menu-list"),
-    menuQrBtn: document.getElementById("menu-qr-btn"),
     qrBtn: document.getElementById("qr-btn"),
     qrDialog: document.getElementById("qr-dialog"),
     qrImg: document.getElementById("qr-img"),
@@ -192,6 +191,10 @@
         if (els.menuDialog.open) {
           els.menuDialog.close();
         }
+        if (action.id === "pair-phone") {
+          openQrDialog();
+          return;
+        }
         triggerAction(action, el);
       });
       btn.textContent = item.label || item.id;
@@ -326,7 +329,6 @@
   }
 
   els.qrBtn.addEventListener("click", openQrDialog);
-  els.menuQrBtn.addEventListener("click", openQrDialog);
 
   els.qrDialog.addEventListener("click", (ev) => {
     if (ev.target === els.qrDialog) {

@@ -20,6 +20,7 @@ Display coordinates default to a Surface Go 3 + portrait 2K Dell monitor and can
 - `lib/bench_actions.py` — Shared config loader, portable path/env expander, safe manifest generator, and action dispatcher.
 - `lib/bench_web.py` — Zero-dependency HTTP + SSE remote server and token/session-cookie auth backend.
 - `bin/bench-web` — Launches the installable PWA remote control server (`--port`, `--host`, `--local-only`, `--show-token`, `--rotate-token`).
+- `bin/bench-pair` — Starts `bench-web` as a user service (if not running) and pops open the QR pairing dialog on the top canvas (wired to **☰ Menu → 📱 Pair Phone / Tablet (QR)**).
 - `web/` — Installable touch-first PWA (`index.html`, `style.css`, `app.js`, `manifest.webmanifest`, `sw.js`, SVG icons).
 - `bin/bench-run` — Shared CLI action runner (`list [--json]`, `exec <action_id>`, `config-path`) for scripts, PWA backend, and hardware macropads.
 - `bin/bench-deck` — GTK4/Libadwaita touch macropad UI (auto-reloads `macropad.json` on save).

@@ -25,6 +25,7 @@ class BenchCliTests(unittest.TestCase):
             REPO_ROOT / "lib" / "bench_web.py",
             BIN_DIR / "bench-agy",
             BIN_DIR / "bench-deck",
+            BIN_DIR / "bench-pair",
             BIN_DIR / "bench-place",
             BIN_DIR / "bench-restart",
             BIN_DIR / "bench-run",

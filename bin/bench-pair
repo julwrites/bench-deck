@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Start bench-web (if not already running) and show the QR pairing view on Dell Top Canvas."""
+from __future__ import annotations
+
+import argparse
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+LIB_DIR = Path(__file__).resolve().parent.parent / "lib"
+if str(LIB_DIR) not in sys.path:
+    sys.path.insert(0, str(LIB_DIR))
+
+from bench_actions import resolve_bin  # noqa: E402
+from bench_web import load_or_create_token  # noqa: E402
+
+
+def is_port_open(host: str, port: int, timeout: float = 0.4) -> bool:
+    try:
+        with socket.create_connection((host, port), timeout=timeout):
+            return True
+    except OSError:
+        return False
+
+
+def ensure_web_server(port: int, host: str, unit: str) -> None:
+    if is_port_open("127.0.0.1", port):
+        return
+
+    bench_web = resolve_bin("bench-web", "BENCH_WEB_BIN")
+    subprocess.run(["systemctl", "--user", "reset-failed", unit], capture_output=True)
+    res = subprocess.run(
+        [
+            "systemd-run",
+            "--user",
+            f"--unit={unit}",
+            bench_web,
+            "--host",
+            host,
+            "--port",
+            str(port),
+        ],
+        capture_output=True,
+        text=True,
+    )
+    if res.returncode != 0:
+        print(res.stderr.strip() or "Failed to start bench-web", file=sys.stderr)
+        sys.exit(res.returncode)
+
+    deadline = time.time() + 5.0
+    while time.time() < deadline:
+        if is_port_open("127.0.0.1", port):
+            return
+        time.sleep(0.15)
+
+    print(f"Timed out waiting for bench-web on port {port}", file=sys.stderr)
+    sys.exit(1)
+
+
+def launch_browser(url: str) -> None:
+    browser = (
+        os.environ.get("BENCH_BROWSER")
+        or shutil.which("firefox")
+        or shutil.which("chromium")
+        or shutil.which("chromium-browser")
+        or shutil.which("google-chrome")
+    )
+    if browser:
+        name = Path(browser).name
+        if "firefox" in name or "chrom" in name:
+            cmd = ["systemd-run", "--user", browser, "--new-window", url]
+        else:
+            cmd = ["systemd-run", "--user", browser, url]
+    else:
+        xdg = shutil.which("xdg-open")
+        if not xdg:
+            print("No web browser found (set BENCH_BROWSER)", file=sys.stderr)
+            sys.exit(1)
+        cmd = ["systemd-run", "--user", xdg, url]
+
+    res = subprocess.run(cmd, capture_output=True, text=True)
+    if res.returncode != 0:
+        print(res.stderr.strip() or "Failed to launch browser", file=sys.stderr)
+        sys.exit(res.returncode)
+
+
+def snap_to_top(timeout: float = 6.0) -> bool:
+    bench_place = resolve_bin("bench-place", "BENCH_PLACE_BIN")
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        res = subprocess.run(
+            [bench_place, "top", "Bench Deck Remote"],
+            capture_output=True,
+            text=True,
+        )
+        if res.returncode == 0:
+            return True
+        time.sleep(0.25)
+    return False
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Start bench-web (if needed) and open the Bench Deck QR pairing dialog."
+    )
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=int(os.environ.get("BENCH_WEB_PORT", "8765")),
+        help="TCP port for bench-web (default: 8765)",
+    )
+    parser.add_argument(
+        "--host",
+        default=os.environ.get("BENCH_WEB_HOST", "0.0.0.0"),
+        help="Bind host when starting bench-web (default: 0.0.0.0)",
+    )
+    parser.add_argument(
+        "--unit",
+        default=os.environ.get("BENCH_WEB_UNIT", "bench-web.service"),
+        help="systemd --user unit name for bench-web (default: bench-web.service)",
+    )
+    parser.add_argument(
+        "--no-place",
+        action="store_true",
+        help="Do not call bench-place to snap the window to the top zone",
+    )
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = parse_args()
+    token = load_or_create_token(rotate=False)
+    ensure_web_server(args.port, args.host, args.unit)
+
+    url = f"http://127.0.0.1:{args.port}/?pair={token}#qr"
+    launch_browser(url)
+
+    if not args.no_place:
+        snap_to_top()
+
+    print("Opened QR pairing view on Dell Top")
+
+
+if __name__ == "__main__":
+    main()

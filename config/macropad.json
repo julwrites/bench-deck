@@ -79,6 +79,11 @@
   ],
   "menu": [
     {
+      "id": "pair-phone",
+      "label": "📱 Pair Phone / Tablet (QR)",
+      "cmd": ["bench-pair"]
+    },
+    {
       "id": "switch-model",
       "label": "🧠 Switch Model (/model)",
       "cmd": ["bench-send", "text", "/model"]
